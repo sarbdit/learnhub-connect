@@ -88,12 +88,12 @@ function ReportsPage() {
       run: () =>
         exportOr(feePayments.data, "fee-payments", [
           { header: "Date", pick: (r) => r.payment_date },
+          { header: "Title", pick: (r) => r.title },
           { header: "Amount", pick: (r) => r.amount },
           { header: "Discount", pick: (r) => r.discount },
           { header: "Paid", pick: (r) => r.paid_amount },
           { header: "Method", pick: (r) => r.method },
           { header: "Status", pick: (r) => r.status },
-          { header: "Receipt", pick: (r) => r.receipt_no },
         ]),
     },
     {
