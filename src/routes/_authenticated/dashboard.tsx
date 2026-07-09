@@ -34,12 +34,11 @@ const roleLabels: Record<string, string> = {
 function Dashboard() {
   const { t, institution } = useApp();
   const localized = useLocalized();
-  const { user, roles } = useAuth();
+  const { user, roles, canManage } = useAuth();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
   const name = localized(institution, "name") || t("app.name");
-  const isAdmin = roles.includes("super_admin") || roles.includes("principal");
   const noRole = roles.length === 0;
 
   const handleSignOut = async () => {
@@ -49,9 +48,15 @@ function Dashboard() {
     navigate({ to: "/auth", replace: true });
   };
 
-  const tiles = [
-    { icon: Users, label: "Students & People", color: "bg-primary/10 text-primary" },
-    { icon: BookOpen, label: "Academics & Classes", color: "bg-cyan/15 text-cyan" },
+  const tiles: {
+    icon: typeof Users;
+    label: string;
+    color: string;
+    to?: string;
+    ready?: boolean;
+  }[] = [
+    { icon: Users, label: "Students & People", color: "bg-primary/10 text-primary", to: "/admin/students", ready: true },
+    { icon: BookOpen, label: "Academics & Classes", color: "bg-cyan/15 text-cyan", to: "/admin/academics", ready: true },
     { icon: ClipboardCheck, label: "Attendance", color: "bg-success/15 text-success" },
     { icon: Wallet, label: "Fees & Accounting", color: "bg-primary/10 text-primary" },
     { icon: FileBarChart, label: "Exams & Results", color: "bg-cyan/15 text-cyan" },
