@@ -68,6 +68,36 @@ export type Database = {
         }
         Relationships: []
       }
+      classes: {
+        Row: {
+          created_at: string
+          id: string
+          level: number | null
+          name: string
+          name_bn: string | null
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          level?: number | null
+          name: string
+          name_bn?: string | null
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          level?: number | null
+          name?: string
+          name_bn?: string | null
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       institution_settings: {
         Row: {
           academic_year: string | null
@@ -212,6 +242,304 @@ export type Database = {
         }
         Relationships: []
       }
+      sections: {
+        Row: {
+          capacity: number | null
+          class_id: string
+          created_at: string
+          id: string
+          name: string
+          room: string | null
+          updated_at: string
+        }
+        Insert: {
+          capacity?: number | null
+          class_id: string
+          created_at?: string
+          id?: string
+          name: string
+          room?: string | null
+          updated_at?: string
+        }
+        Update: {
+          capacity?: number | null
+          class_id?: string
+          created_at?: string
+          id?: string
+          name?: string
+          room?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sections_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "classes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      staff: {
+        Row: {
+          address: string | null
+          created_at: string
+          department: string | null
+          designation: string | null
+          email: string | null
+          employee_code: string | null
+          full_name: string
+          full_name_bn: string | null
+          gender: string | null
+          id: string
+          join_date: string
+          phone: string | null
+          photo_url: string | null
+          status: string
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          address?: string | null
+          created_at?: string
+          department?: string | null
+          designation?: string | null
+          email?: string | null
+          employee_code?: string | null
+          full_name: string
+          full_name_bn?: string | null
+          gender?: string | null
+          id?: string
+          join_date?: string
+          phone?: string | null
+          photo_url?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          address?: string | null
+          created_at?: string
+          department?: string | null
+          designation?: string | null
+          email?: string | null
+          employee_code?: string | null
+          full_name?: string
+          full_name_bn?: string | null
+          gender?: string | null
+          id?: string
+          join_date?: string
+          phone?: string | null
+          photo_url?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      students: {
+        Row: {
+          address: string | null
+          admission_date: string
+          blood_group: string | null
+          class_id: string | null
+          created_at: string
+          date_of_birth: string | null
+          email: string | null
+          full_name: string
+          full_name_bn: string | null
+          gender: string | null
+          guardian_name: string | null
+          guardian_phone: string | null
+          guardian_relation: string | null
+          id: string
+          phone: string | null
+          photo_url: string | null
+          religion: string | null
+          roll: string | null
+          section_id: string | null
+          status: string
+          student_code: string | null
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          address?: string | null
+          admission_date?: string
+          blood_group?: string | null
+          class_id?: string | null
+          created_at?: string
+          date_of_birth?: string | null
+          email?: string | null
+          full_name: string
+          full_name_bn?: string | null
+          gender?: string | null
+          guardian_name?: string | null
+          guardian_phone?: string | null
+          guardian_relation?: string | null
+          id?: string
+          phone?: string | null
+          photo_url?: string | null
+          religion?: string | null
+          roll?: string | null
+          section_id?: string | null
+          status?: string
+          student_code?: string | null
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          address?: string | null
+          admission_date?: string
+          blood_group?: string | null
+          class_id?: string | null
+          created_at?: string
+          date_of_birth?: string | null
+          email?: string | null
+          full_name?: string
+          full_name_bn?: string | null
+          gender?: string | null
+          guardian_name?: string | null
+          guardian_phone?: string | null
+          guardian_relation?: string | null
+          id?: string
+          phone?: string | null
+          photo_url?: string | null
+          religion?: string | null
+          roll?: string | null
+          section_id?: string | null
+          status?: string
+          student_code?: string | null
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "students_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "classes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "students_section_id_fkey"
+            columns: ["section_id"]
+            isOneToOne: false
+            referencedRelation: "sections"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      subjects: {
+        Row: {
+          class_id: string | null
+          code: string | null
+          created_at: string
+          full_marks: number
+          id: string
+          is_optional: boolean
+          name: string
+          name_bn: string | null
+          pass_marks: number
+          updated_at: string
+        }
+        Insert: {
+          class_id?: string | null
+          code?: string | null
+          created_at?: string
+          full_marks?: number
+          id?: string
+          is_optional?: boolean
+          name: string
+          name_bn?: string | null
+          pass_marks?: number
+          updated_at?: string
+        }
+        Update: {
+          class_id?: string | null
+          code?: string | null
+          created_at?: string
+          full_marks?: number
+          id?: string
+          is_optional?: boolean
+          name?: string
+          name_bn?: string | null
+          pass_marks?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "subjects_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "classes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      teachers: {
+        Row: {
+          address: string | null
+          blood_group: string | null
+          created_at: string
+          department: string | null
+          designation: string | null
+          email: string | null
+          employee_code: string | null
+          full_name: string
+          full_name_bn: string | null
+          gender: string | null
+          id: string
+          join_date: string
+          phone: string | null
+          photo_url: string | null
+          qualification: string | null
+          status: string
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          address?: string | null
+          blood_group?: string | null
+          created_at?: string
+          department?: string | null
+          designation?: string | null
+          email?: string | null
+          employee_code?: string | null
+          full_name: string
+          full_name_bn?: string | null
+          gender?: string | null
+          id?: string
+          join_date?: string
+          phone?: string | null
+          photo_url?: string | null
+          qualification?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          address?: string | null
+          blood_group?: string | null
+          created_at?: string
+          department?: string | null
+          designation?: string | null
+          email?: string | null
+          employee_code?: string | null
+          full_name?: string
+          full_name_bn?: string | null
+          gender?: string | null
+          id?: string
+          join_date?: string
+          phone?: string | null
+          photo_url?: string | null
+          qualification?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -238,6 +566,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      can_manage_people: { Args: { _user_id: string }; Returns: boolean }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
