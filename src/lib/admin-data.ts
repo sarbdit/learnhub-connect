@@ -195,8 +195,74 @@ export function useAttendanceByDate(date: string) {
 
 
 
+export function useExams() {
+  return useQuery({
+    queryKey: adminKeys.exams,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("exams")
+        .select("*")
+        .order("start_date", { ascending: false, nullsFirst: false })
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data as ExamRow[];
+    },
+  });
+}
+
+export function useExamResults(examId: string) {
+  return useQuery({
+    queryKey: [...adminKeys.examResults, examId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("exam_results")
+        .select("*")
+        .eq("exam_id", examId);
+      if (error) throw error;
+      return data as ExamResultRow[];
+    },
+    enabled: !!examId,
+  });
+}
+
+export function useGradeScale() {
+  return useQuery({
+    queryKey: adminKeys.gradeScale,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("grade_scale")
+        .select("*")
+        .order("min_percent", { ascending: false });
+      if (error) throw error;
+      return data as GradeScaleRow[];
+    },
+  });
+}
+
+export function useNotices() {
+  return useQuery({
+    queryKey: adminKeys.notices,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("notices")
+        .select("*")
+        .order("is_pinned", { ascending: false })
+        .order("publish_date", { ascending: false });
+      if (error) throw error;
+      return data as NoticeRow[];
+    },
+  });
+}
+
+/** Grade + point for a percentage, from a grade scale. */
+export function gradeFor(percent: number, scale: GradeScaleRow[]) {
+  const band = scale.find((g) => percent >= Number(g.min_percent) && percent <= Number(g.max_percent));
+  return band ?? null;
+}
+
 /** Invalidate one admin resource after a mutation. */
 export function useInvalidateAdmin() {
   const qc = useQueryClient();
   return (key: readonly unknown[]) => qc.invalidateQueries({ queryKey: [...key] });
 }
+
