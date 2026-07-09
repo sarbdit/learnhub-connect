@@ -16,7 +16,17 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 
-type TableName = "students" | "teachers" | "staff" | "classes" | "sections" | "subjects";
+type TableName =
+  | "students"
+  | "teachers"
+  | "staff"
+  | "classes"
+  | "sections"
+  | "subjects"
+  | "fee_types"
+  | "fee_payments"
+  | "salary_payments"
+  | "transactions";
 
 export function DeleteButton({
   table,
