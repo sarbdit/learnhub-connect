@@ -16,6 +16,10 @@ import {
   Wallet,
   BadgeDollarSign,
   Landmark,
+  FileBarChart,
+  ClipboardList,
+  Trophy,
+  Bell,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useApp, useLocalized } from "@/lib/app-settings";
@@ -33,6 +37,10 @@ const NAV = [
   { to: "/admin/staff", key: "am.staff", icon: Briefcase, exact: false, perm: "manage" },
   { to: "/admin/academics", key: "am.academics", icon: Library, exact: false, perm: "manage" },
   { to: "/admin/attendance", key: "att.title", icon: CalendarCheck, exact: false, perm: "attendance" },
+  { to: "/admin/exams", key: "ex.title", icon: FileBarChart, exact: false, perm: "manage" },
+  { to: "/admin/marks", key: "ex.marks", icon: ClipboardList, exact: false, perm: "attendance" },
+  { to: "/admin/results", key: "ex.results", icon: Trophy, exact: false, perm: "attendance" },
+  { to: "/admin/notices", key: "nm.title", icon: Bell, exact: false, perm: "attendance" },
   { to: "/admin/fees", key: "fin.fees", icon: Wallet, exact: false, perm: "finance" },
   { to: "/admin/payroll", key: "fin.payroll", icon: BadgeDollarSign, exact: false, perm: "finance" },
   { to: "/admin/accounts", key: "fin.accounts", icon: Landmark, exact: false, perm: "finance" },

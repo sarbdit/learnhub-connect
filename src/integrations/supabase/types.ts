@@ -159,6 +159,123 @@ export type Database = {
         }
         Relationships: []
       }
+      exam_results: {
+        Row: {
+          created_at: string
+          exam_id: string
+          full_marks: number
+          id: string
+          is_absent: boolean
+          marks_obtained: number
+          recorded_by: string | null
+          remarks: string | null
+          student_id: string
+          subject_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          exam_id: string
+          full_marks?: number
+          id?: string
+          is_absent?: boolean
+          marks_obtained?: number
+          recorded_by?: string | null
+          remarks?: string | null
+          student_id: string
+          subject_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          exam_id?: string
+          full_marks?: number
+          id?: string
+          is_absent?: boolean
+          marks_obtained?: number
+          recorded_by?: string | null
+          remarks?: string | null
+          student_id?: string
+          subject_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "exam_results_exam_id_fkey"
+            columns: ["exam_id"]
+            isOneToOne: false
+            referencedRelation: "exams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "exam_results_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "exam_results_subject_id_fkey"
+            columns: ["subject_id"]
+            isOneToOne: false
+            referencedRelation: "subjects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      exams: {
+        Row: {
+          academic_year: string | null
+          class_id: string | null
+          created_at: string
+          created_by: string | null
+          end_date: string | null
+          exam_type: string
+          id: string
+          is_published: boolean
+          name: string
+          name_bn: string | null
+          start_date: string | null
+          updated_at: string
+        }
+        Insert: {
+          academic_year?: string | null
+          class_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          end_date?: string | null
+          exam_type?: string
+          id?: string
+          is_published?: boolean
+          name: string
+          name_bn?: string | null
+          start_date?: string | null
+          updated_at?: string
+        }
+        Update: {
+          academic_year?: string | null
+          class_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          end_date?: string | null
+          exam_type?: string
+          id?: string
+          is_published?: boolean
+          name?: string
+          name_bn?: string | null
+          start_date?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "exams_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "classes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       fee_payments: {
         Row: {
           amount: number
@@ -271,6 +388,36 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      grade_scale: {
+        Row: {
+          created_at: string
+          grade_point: number
+          id: string
+          letter: string
+          max_percent: number
+          min_percent: number
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          grade_point?: number
+          id?: string
+          letter: string
+          max_percent?: number
+          min_percent?: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          grade_point?: number
+          id?: string
+          letter?: string
+          max_percent?: number
+          min_percent?: number
+          updated_at?: string
+        }
+        Relationships: []
       }
       institution_settings: {
         Row: {
@@ -843,6 +990,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_my_student: { Args: { _student_id: string }; Returns: boolean }
       setup_complete: { Args: never; Returns: boolean }
     }
     Enums: {
