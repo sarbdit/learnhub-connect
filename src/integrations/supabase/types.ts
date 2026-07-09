@@ -14,16 +14,248 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      admission_applications: {
+        Row: {
+          address: string | null
+          admin_notes: string | null
+          class_applied: string | null
+          created_at: string
+          date_of_birth: string | null
+          document_url: string | null
+          gender: string | null
+          guardian_name: string | null
+          id: string
+          mobile: string
+          photo_url: string | null
+          previous_institution: string | null
+          status: string
+          student_name: string
+          updated_at: string
+        }
+        Insert: {
+          address?: string | null
+          admin_notes?: string | null
+          class_applied?: string | null
+          created_at?: string
+          date_of_birth?: string | null
+          document_url?: string | null
+          gender?: string | null
+          guardian_name?: string | null
+          id?: string
+          mobile: string
+          photo_url?: string | null
+          previous_institution?: string | null
+          status?: string
+          student_name: string
+          updated_at?: string
+        }
+        Update: {
+          address?: string | null
+          admin_notes?: string | null
+          class_applied?: string | null
+          created_at?: string
+          date_of_birth?: string | null
+          document_url?: string | null
+          gender?: string | null
+          guardian_name?: string | null
+          id?: string
+          mobile?: string
+          photo_url?: string | null
+          previous_institution?: string | null
+          status?: string
+          student_name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      institution_settings: {
+        Row: {
+          academic_year: string | null
+          address: string | null
+          address_bn: string | null
+          created_at: string
+          default_language: string
+          eiin: string | null
+          email: string | null
+          hotline: string | null
+          id: string
+          institution_type: string
+          landing_content: Json
+          logo_url: string | null
+          map_embed_url: string | null
+          name: string
+          name_bn: string | null
+          phone: string | null
+          slogan: string | null
+          slogan_bn: string | null
+          updated_at: string
+          website: string | null
+          whatsapp: string | null
+        }
+        Insert: {
+          academic_year?: string | null
+          address?: string | null
+          address_bn?: string | null
+          created_at?: string
+          default_language?: string
+          eiin?: string | null
+          email?: string | null
+          hotline?: string | null
+          id?: string
+          institution_type?: string
+          landing_content?: Json
+          logo_url?: string | null
+          map_embed_url?: string | null
+          name?: string
+          name_bn?: string | null
+          phone?: string | null
+          slogan?: string | null
+          slogan_bn?: string | null
+          updated_at?: string
+          website?: string | null
+          whatsapp?: string | null
+        }
+        Update: {
+          academic_year?: string | null
+          address?: string | null
+          address_bn?: string | null
+          created_at?: string
+          default_language?: string
+          eiin?: string | null
+          email?: string | null
+          hotline?: string | null
+          id?: string
+          institution_type?: string
+          landing_content?: Json
+          logo_url?: string | null
+          map_embed_url?: string | null
+          name?: string
+          name_bn?: string | null
+          phone?: string | null
+          slogan?: string | null
+          slogan_bn?: string | null
+          updated_at?: string
+          website?: string | null
+          whatsapp?: string | null
+        }
+        Relationships: []
+      }
+      notices: {
+        Row: {
+          category: string | null
+          content: string | null
+          content_bn: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          is_pinned: boolean
+          is_published: boolean
+          publish_date: string
+          title: string
+          title_bn: string | null
+          updated_at: string
+        }
+        Insert: {
+          category?: string | null
+          content?: string | null
+          content_bn?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_pinned?: boolean
+          is_published?: boolean
+          publish_date?: string
+          title: string
+          title_bn?: string | null
+          updated_at?: string
+        }
+        Update: {
+          category?: string | null
+          content?: string | null
+          content_bn?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_pinned?: boolean
+          is_published?: boolean
+          publish_date?: string
+          title?: string
+          title_bn?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          full_name: string | null
+          id: string
+          phone: string | null
+          updated_at: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          full_name?: string | null
+          id: string
+          phone?: string | null
+          updated_at?: string
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          full_name?: string | null
+          id?: string
+          phone?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      setup_complete: { Args: never; Returns: boolean }
     }
     Enums: {
-      [_ in never]: never
+      app_role:
+        | "super_admin"
+        | "principal"
+        | "teacher"
+        | "accountant"
+        | "office_staff"
+        | "student"
+        | "guardian"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +382,16 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: [
+        "super_admin",
+        "principal",
+        "teacher",
+        "accountant",
+        "office_staff",
+        "student",
+        "guardian",
+      ],
+    },
   },
 } as const
