@@ -269,6 +269,11 @@ export const translations: Record<Lang, Dict> = {
     "att.savedCount": "উপস্থিতি সংরক্ষিত হয়েছে",
     "att.noStudents": "এই শ্রেণিতে কোনো শিক্ষার্থী নেই",
     "att.rate": "উপস্থিতির হার",
+    "att.save": "উপস্থিতি সংরক্ষণ",
+    "att.saved": "উপস্থিতি সংরক্ষিত হয়েছে",
+    "att.selectClass": "শ্রেণি নির্বাচন করুন",
+    "att.allSections": "সব শাখা",
+    "att.pickClass": "উপস্থিতি নিতে একটি শ্রেণি নির্বাচন করুন",
 
     // finance (fin.*)
     "fin.fees": "ফি",
