@@ -82,7 +82,7 @@ function MarksPage() {
   }, [results, subjectId]);
 
   const setEntry = (id: string, patch: Partial<Entry>) =>
-    setEntries((p) => ({ ...p, [id]: { marks: "", absent: false, ...p[id], ...patch } }));
+    setEntries((p) => ({ ...p, [id]: { marks: p[id]?.marks ?? "", absent: p[id]?.absent ?? false, ...patch } }));
 
   const ready = examId && classId && subjectId && roster.length > 0;
 
