@@ -8,6 +8,11 @@ export type SubjectRow = Tables<"subjects">;
 export type StudentRow = Tables<"students">;
 export type TeacherRow = Tables<"teachers">;
 export type StaffRow = Tables<"staff">;
+export type AttendanceRow = Tables<"attendance">;
+export type FeeTypeRow = Tables<"fee_types">;
+export type FeePaymentRow = Tables<"fee_payments">;
+export type SalaryPaymentRow = Tables<"salary_payments">;
+export type TransactionRow = Tables<"transactions">;
 
 export const adminKeys = {
   classes: ["admin", "classes"] as const,
@@ -16,6 +21,11 @@ export const adminKeys = {
   students: ["admin", "students"] as const,
   teachers: ["admin", "teachers"] as const,
   staff: ["admin", "staff"] as const,
+  attendance: ["admin", "attendance"] as const,
+  feeTypes: ["admin", "fee_types"] as const,
+  feePayments: ["admin", "fee_payments"] as const,
+  salary: ["admin", "salary_payments"] as const,
+  transactions: ["admin", "transactions"] as const,
 };
 
 export function useClasses() {
