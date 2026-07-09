@@ -225,6 +225,13 @@ function AcademicsPage() {
         classes={classes}
         onSaved={() => invalidate(adminKeys.subjects)}
       />
+      <SubjectPresetDialog
+        open={presetDlg}
+        onOpenChange={setPresetDlg}
+        classes={classes}
+        existing={subjects}
+        onSaved={() => invalidate(adminKeys.subjects)}
+      />
     </div>
   );
 }
