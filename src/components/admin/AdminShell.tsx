@@ -12,6 +12,10 @@ import {
   Menu,
   ShieldAlert,
   ArrowLeft,
+  CalendarCheck,
+  Wallet,
+  BadgeDollarSign,
+  Landmark,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useApp, useLocalized } from "@/lib/app-settings";
@@ -20,20 +24,38 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { ThemeToggle, LanguageToggle } from "@/components/toggles";
 
+type Perm = "manage" | "finance" | "attendance" | "always";
+
 const NAV = [
-  { to: "/admin", key: "am.overview", icon: LayoutDashboard, exact: true },
-  { to: "/admin/students", key: "am.students", icon: Users, exact: false },
-  { to: "/admin/teachers", key: "am.teachers", icon: UserCog, exact: false },
-  { to: "/admin/staff", key: "am.staff", icon: Briefcase, exact: false },
-  { to: "/admin/academics", key: "am.academics", icon: Library, exact: false },
-] as const;
+  { to: "/admin", key: "am.overview", icon: LayoutDashboard, exact: true, perm: "always" },
+  { to: "/admin/students", key: "am.students", icon: Users, exact: false, perm: "manage" },
+  { to: "/admin/teachers", key: "am.teachers", icon: UserCog, exact: false, perm: "manage" },
+  { to: "/admin/staff", key: "am.staff", icon: Briefcase, exact: false, perm: "manage" },
+  { to: "/admin/academics", key: "am.academics", icon: Library, exact: false, perm: "manage" },
+  { to: "/admin/attendance", key: "att.title", icon: CalendarCheck, exact: false, perm: "attendance" },
+  { to: "/admin/fees", key: "fin.fees", icon: Wallet, exact: false, perm: "finance" },
+  { to: "/admin/payroll", key: "fin.payroll", icon: BadgeDollarSign, exact: false, perm: "finance" },
+  { to: "/admin/accounts", key: "fin.accounts", icon: Landmark, exact: false, perm: "finance" },
+] as const satisfies readonly {
+  to: string;
+  key: string;
+  icon: typeof Users;
+  exact: boolean;
+  perm: Perm;
+}[];
 
 function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   const { t } = useApp();
+  const { canManage, canManageFinance, canRecordAttendance } = useAuth();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const allow = (perm: Perm) =>
+    perm === "always" ||
+    (perm === "manage" && canManage) ||
+    (perm === "finance" && canManageFinance) ||
+    (perm === "attendance" && canRecordAttendance);
   return (
     <nav className="flex flex-col gap-1 p-3">
-      {NAV.map((item) => {
+      {NAV.filter((item) => allow(item.perm)).map((item) => {
         const active = item.exact ? pathname === item.to : pathname.startsWith(item.to);
         return (
           <Link
