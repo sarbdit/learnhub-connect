@@ -63,6 +63,8 @@ function Dashboard() {
     { icon: Wallet, label: "Fees & Accounting", color: "bg-primary/10 text-primary", to: "/admin/fees", ready: true },
     { icon: FileBarChart, label: "Exams & Results", color: "bg-cyan/15 text-cyan", to: "/admin/exams", ready: true },
     { icon: Bell, label: "Notices", color: "bg-success/15 text-success", to: "/admin/notices", ready: true },
+    { icon: FileDown, label: "Reports & Export", color: "bg-primary/10 text-primary", to: "/admin/reports", ready: true },
+    { icon: Settings, label: "Settings", color: "bg-cyan/15 text-cyan", to: "/admin/settings", ready: true },
   ];
 
   return (
