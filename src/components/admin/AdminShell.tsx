@@ -20,6 +20,8 @@ import {
   ClipboardList,
   Trophy,
   Bell,
+  FileDown,
+  Settings,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useApp, useLocalized } from "@/lib/app-settings";
@@ -44,6 +46,8 @@ const NAV = [
   { to: "/admin/fees", key: "fin.fees", icon: Wallet, exact: false, perm: "finance" },
   { to: "/admin/payroll", key: "fin.payroll", icon: BadgeDollarSign, exact: false, perm: "finance" },
   { to: "/admin/accounts", key: "fin.accounts", icon: Landmark, exact: false, perm: "finance" },
+  { to: "/admin/reports", key: "rp.title", icon: FileDown, exact: false, perm: "manage" },
+  { to: "/admin/settings", key: "st.title", icon: Settings, exact: false, perm: "manage" },
 ] as const satisfies readonly {
   to: string;
   key: string;

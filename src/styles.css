@@ -227,7 +227,16 @@
   box-shadow: var(--shadow-glow);
 }
 
-/* Print helpers for receipts, admit cards, marksheets (used in later phases) */
+/* Print helpers for receipts, admit cards, marksheets, ID cards */
 @media print {
   .no-print { display: none !important; }
+  .print-area { position: static; }
+  body { background: #fff !important; }
+  @page { margin: 12mm; }
+  .print-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 6mm !important;
+  }
+  .id-card { break-inside: avoid; page-break-inside: avoid; }
 }
