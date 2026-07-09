@@ -20,6 +20,8 @@ import {
   ClipboardList,
   Trophy,
   Bell,
+  FileDown,
+  Settings,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useApp, useLocalized } from "@/lib/app-settings";
