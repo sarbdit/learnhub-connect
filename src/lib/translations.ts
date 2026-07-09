@@ -579,6 +579,11 @@ export const translations: Record<Lang, Dict> = {
     "att.savedCount": "Attendance saved",
     "att.noStudents": "No students in this class",
     "att.rate": "Attendance rate",
+    "att.save": "Save attendance",
+    "att.saved": "Attendance saved",
+    "att.selectClass": "Select class",
+    "att.allSections": "All sections",
+    "att.pickClass": "Select a class to mark attendance",
 
     // finance (fin.*)
     "fin.fees": "Fees",
