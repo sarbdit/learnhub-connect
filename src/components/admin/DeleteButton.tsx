@@ -26,7 +26,11 @@ type TableName =
   | "fee_types"
   | "fee_payments"
   | "salary_payments"
-  | "transactions";
+  | "transactions"
+  | "exams"
+  | "exam_results"
+  | "grade_scale"
+  | "notices";
 
 export function DeleteButton({
   table,
