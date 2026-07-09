@@ -288,6 +288,7 @@ export type Database = {
           note: string | null
           paid_amount: number
           payment_date: string
+          receipt_no: string | null
           received_by: string | null
           status: string
           student_id: string
@@ -305,6 +306,7 @@ export type Database = {
           note?: string | null
           paid_amount?: number
           payment_date?: string
+          receipt_no?: string | null
           received_by?: string | null
           status?: string
           student_id: string
@@ -322,6 +324,7 @@ export type Database = {
           note?: string | null
           paid_amount?: number
           payment_date?: string
+          receipt_no?: string | null
           received_by?: string | null
           status?: string
           student_id?: string

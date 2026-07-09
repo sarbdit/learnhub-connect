@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Trophy } from "lucide-react";
-import { useApp } from "@/lib/app-settings";
+import { Trophy, Printer } from "lucide-react";
+import { useApp, useLocalized } from "@/lib/app-settings";
 import { PageHeader } from "@/components/admin/AdminShell";
 import {
   useExams,
@@ -10,7 +10,10 @@ import {
   useExamResults,
   useGradeScale,
   gradeFor,
+  type ExamResultRow,
 } from "@/lib/admin-data";
+import { printHtml, esc } from "@/lib/print";
+import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -43,7 +46,8 @@ function StatCard({ label, value, tone }: { label: string; value: string; tone?:
 }
 
 function ResultsPage() {
-  const { t, lang } = useApp();
+  const { t, lang, institution } = useApp();
+  const localized = useLocalized();
   const { data: exams = [] } = useExams();
   const { data: students = [] } = useStudents();
   const { data: subjects = [] } = useSubjects();
@@ -51,6 +55,9 @@ function ResultsPage() {
 
   const [examId, setExamId] = useState("");
   const { data: results = [] } = useExamResults(examId);
+
+  const selectedExam = exams.find((e) => e.id === examId);
+  const instName = localized(institution, "name") || t("app.name");
 
   const subjMap = useMemo(
     () => Object.fromEntries(subjects.map((s) => [s.id, (lang === "bn" ? s.name_bn : s.name) || s.name])),
@@ -95,9 +102,103 @@ function ResultsPage() {
   const passed = rows.filter((r) => !r.failed).length;
   const passRate = appeared > 0 ? Math.round((passed / appeared) * 100) : 0;
 
+  type Row = (typeof rows)[number];
+
+  const marksheetHtml = (row: Row): string => {
+    const subjResults: ExamResultRow[] = results.filter((r) => r.student_id === row.studentId);
+    const logo = institution?.logo_url
+      ? `<img class="logo" src="${esc(institution.logo_url)}" alt="" />`
+      : `<div class="logo-fallback">${esc(instName.charAt(0) || "S")}</div>`;
+    const examName = selectedExam ? (lang === "bn" ? selectedExam.name_bn || selectedExam.name : selectedExam.name) : "";
+    const yearLine = [selectedExam?.academic_year, institution?.academic_year].filter(Boolean)[0];
+
+    const bodyRows = subjResults
+      .map((r) => {
+        const subj = subjects.find((s) => s.id === r.subject_id);
+        const pass = subj?.pass_marks ?? 33;
+        const obtained = Number(r.marks_obtained) || 0;
+        const full = Number(r.full_marks) || 0;
+        const percent = full > 0 ? (obtained / full) * 100 : 0;
+        const fail = r.is_absent || obtained < pass;
+        const band = fail ? null : gradeFor(percent, gradeScale);
+        return `<tr>
+          <td>${esc(subjMap[r.subject_id] ?? "—")}</td>
+          <td class="num">${esc(full)}</td>
+          <td class="num">${r.is_absent ? esc(t("att.absent")) : esc(obtained)}</td>
+          <td>${fail ? "F" : esc(band?.letter ?? "—")}</td>
+          <td class="num">${fail ? "0.00" : Number(band?.grade_point ?? 0).toFixed(2)}</td>
+        </tr>`;
+      })
+      .join("");
+
+    return `
+      <div class="card">
+        <div class="head">
+          ${logo}
+          <div>
+            <h1>${esc(instName)}</h1>
+            ${institution?.address ? `<p>${esc(institution.address)}</p>` : ""}
+            ${institution?.eiin ? `<p>EIIN: ${esc(institution.eiin)}</p>` : ""}
+          </div>
+        </div>
+        <div class="doc-title">${esc(t("ex.marksheet"))}${examName ? ` — ${esc(examName)}` : ""}</div>
+        <div class="meta">
+          <span><b>${esc(t("fin.student"))}:</b> ${esc(row.name)}</span>
+          <span><b>${esc(t("am.roll"))}:</b> ${esc(row.roll || "—")}</span>
+          ${yearLine ? `<span><b>${esc(t("ex.year"))}:</b> ${esc(yearLine)}</span>` : ""}
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>${esc(t("ex.subject"))}</th>
+              <th class="num">${esc(t("ex.fullMarks"))}</th>
+              <th class="num">${esc(t("ex.obtained"))}</th>
+              <th>${esc(t("ex.grade"))}</th>
+              <th class="num">${esc(t("ex.gpa"))}</th>
+            </tr>
+          </thead>
+          <tbody>${bodyRows}</tbody>
+          <tfoot>
+            <tr>
+              <td>${esc(t("ex.total"))}</td>
+              <td class="num">${esc(row.full)}</td>
+              <td class="num">${esc(row.obtained)}</td>
+              <td>${esc(row.letter)}</td>
+              <td class="num">${row.gpa.toFixed(2)}</td>
+            </tr>
+          </tfoot>
+        </table>
+        <div class="totals">
+          <div class="row"><span>${esc(t("ex.percent"))}</span><span>${row.percent.toFixed(2)}%</span></div>
+          <div class="row"><span>${esc(t("ex.rank"))}</span><span>${esc(row.rank)}</span></div>
+          <div class="row grand"><span>${esc(t("ex.result"))}</span><span>${row.failed ? esc(t("ex.fail")) : esc(t("ex.pass"))} · ${esc(t("ex.gpa"))} ${row.gpa.toFixed(2)}</span></div>
+        </div>
+        <div class="sign">
+          <div class="line">${esc(t("ex.remarks"))}</div>
+          <div class="line">${esc(t("fin.signature"))}</div>
+        </div>
+      </div>`;
+  };
+
+  const printOne = (row: Row) => printHtml(`${t("ex.marksheet")} — ${row.name}`, marksheetHtml(row));
+  const printAll = () => {
+    if (rows.length === 0) return;
+    printHtml(t("ex.marksheet"), rows.map(marksheetHtml).join(""));
+  };
+
   return (
     <div>
-      <PageHeader title={t("ex.results")} description={t("ex.resultsDesc")} />
+      <PageHeader
+        title={t("ex.results")}
+        description={t("ex.resultsDesc")}
+        action={
+          examId && rows.length > 0 ? (
+            <Button onClick={printAll}>
+              <Printer className="h-4 w-4" /> {t("ex.printAll")}
+            </Button>
+          ) : undefined
+        }
+      />
 
       <div className="mb-6 max-w-md">
         <Label className="mb-1 block text-sm font-medium">{t("ex.exams")}</Label>
@@ -136,11 +237,12 @@ function ResultsPage() {
                   <TableHead>{t("ex.grade")}</TableHead>
                   <TableHead>{t("ex.gpa")}</TableHead>
                   <TableHead>{t("ex.result")}</TableHead>
+                  <TableHead className="text-right">{t("am.actions")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {rows.length === 0 ? (
-                  <TableRow><TableCell colSpan={8} className="py-10 text-center text-muted-foreground">{t("am.noData")}</TableCell></TableRow>
+                  <TableRow><TableCell colSpan={9} className="py-10 text-center text-muted-foreground">{t("am.noData")}</TableCell></TableRow>
                 ) : (
                   rows.map((r) => (
                     <TableRow key={r.studentId}>
@@ -159,6 +261,11 @@ function ResultsPage() {
                         <Badge variant={r.failed ? "destructive" : "default"}>
                           {r.failed ? t("ex.fail") : t("ex.pass")}
                         </Badge>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <Button variant="ghost" size="icon" title={t("ex.printMarksheet")} onClick={() => printOne(r)}>
+                          <Printer className="h-4 w-4" />
+                        </Button>
                       </TableCell>
                     </TableRow>
                   ))

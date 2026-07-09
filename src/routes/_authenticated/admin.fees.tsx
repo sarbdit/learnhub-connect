@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Plus, Pencil, Wallet, Receipt } from "lucide-react";
+import { Plus, Pencil, Wallet, Receipt, Printer, Download } from "lucide-react";
+import { toast } from "sonner";
 import { useApp, useLocalized } from "@/lib/app-settings";
 import { PageHeader } from "@/components/admin/AdminShell";
 import { DeleteButton } from "@/components/admin/DeleteButton";
@@ -15,8 +16,11 @@ import {
   adminKeys,
   type FeeTypeRow,
   type FeePaymentRow,
+  type StudentRow,
 } from "@/lib/admin-data";
 import { formatMoney, sumBy } from "@/lib/format";
+import { printHtml, esc } from "@/lib/print";
+import { downloadCsv } from "@/lib/csv";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -43,7 +47,7 @@ function StatCard({ label, value, tone }: { label: string; value: string; tone?:
 }
 
 function FeesPage() {
-  const { t, lang } = useApp();
+  const { t, lang, institution } = useApp();
   const localized = useLocalized();
   const invalidate = useInvalidateAdmin();
   const { data: feeTypes = [] } = useFeeTypes();
@@ -56,8 +60,14 @@ function FeesPage() {
   const [typeDialog, setTypeDialog] = useState(false);
   const [editType, setEditType] = useState<FeeTypeRow | null>(null);
 
+  const studentById = useMemo(
+    () => new Map(students.map((s) => [s.id, s])),
+    [students],
+  );
+  const studentName = (s?: StudentRow) =>
+    s ? (lang === "bn" ? s.full_name_bn || s.full_name : s.full_name) || s.full_name : "—";
   const studentMap = useMemo(
-    () => Object.fromEntries(students.map((s) => [s.id, (lang === "bn" ? s.full_name_bn : s.full_name) || s.full_name])),
+    () => Object.fromEntries(students.map((s) => [s.id, studentName(s)])),
     [students, lang],
   );
   const classMap = useMemo(
@@ -68,6 +78,97 @@ function FeesPage() {
   const totalCollected = sumBy(payments, (p) => p.paid_amount);
   const refreshPay = () => invalidate(adminKeys.feePayments);
   const refreshType = () => invalidate(adminKeys.feeTypes);
+
+  const instName = localized(institution, "name") || t("app.name");
+  const methodLabel = (m: string) =>
+    ({ cash: t("fin.cash"), bkash: t("fin.bkash"), bank: t("fin.bank"), card: t("fin.card") } as Record<string, string>)[m] || m;
+
+  const printReceipt = (p: FeePaymentRow) => {
+    const s = studentById.get(p.student_id ?? "");
+    const cls = classMap[s?.class_id ?? ""] || "—";
+    const amount = Number(p.amount) || 0;
+    const discount = Number(p.discount) || 0;
+    const paid = Number(p.paid_amount) || 0;
+    const due = Math.max(0, amount - discount - paid);
+    const logo = institution?.logo_url
+      ? `<img class="logo" src="${esc(institution.logo_url)}" alt="" />`
+      : `<div class="logo-fallback">${esc(instName.charAt(0) || "S")}</div>`;
+    const contact = [institution?.phone, institution?.email].filter(Boolean).map(esc).join(" · ");
+
+    const body = `
+      <div class="card">
+        <div class="head">
+          ${logo}
+          <div>
+            <h1>${esc(instName)}</h1>
+            ${institution?.address ? `<p>${esc(institution.address)}</p>` : ""}
+            ${contact ? `<p>${contact}</p>` : ""}
+            ${institution?.eiin ? `<p>EIIN: ${esc(institution.eiin)}</p>` : ""}
+          </div>
+        </div>
+        <div class="doc-title">${esc(t("fin.receipt"))}</div>
+        <div class="meta">
+          <span><b>${esc(t("fin.receiptNo"))}:</b> ${esc(p.receipt_no || "—")}</span>
+          <span><b>${esc(t("fin.paymentDate"))}:</b> ${esc(p.payment_date || "")}</span>
+        </div>
+        <div class="meta">
+          <span><b>${esc(t("fin.student"))}:</b> ${esc(studentName(s))}${s?.student_code ? ` (${esc(s.student_code)})` : ""}</span>
+          <span><b>${esc(t("am.class"))}:</b> ${esc(cls)}${s?.roll ? ` · ${esc(t("am.roll"))} ${esc(s.roll)}` : ""}</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>${esc(t("fin.title"))}</th>
+              <th>${esc(t("fin.month"))}</th>
+              <th class="num">${esc(t("fin.amount"))}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>${esc(p.title || "—")}</td>
+              <td>${esc(p.month || "—")}</td>
+              <td class="num">${esc(formatMoney(amount))}</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="totals">
+          ${discount > 0 ? `<div class="row"><span>${esc(t("fin.discount"))}</span><span>- ${esc(formatMoney(discount))}</span></div>` : ""}
+          <div class="row"><span>${esc(t("fin.paidAmount"))}</span><span>${esc(formatMoney(paid))}</span></div>
+          ${due > 0 ? `<div class="row"><span>${esc(t("fin.due"))}</span><span>${esc(formatMoney(due))}</span></div>` : ""}
+          <div class="row grand"><span>${esc(t("fin.method"))}: ${esc(methodLabel(p.method))}</span><span>${esc(formatMoney(paid))}</span></div>
+        </div>
+        ${p.note ? `<div class="meta" style="margin-top:12px"><span><b>${esc(t("fin.note"))}:</b> ${esc(p.note)}</span></div>` : ""}
+        <div class="sign">
+          <div class="line">${esc(t("fin.receivedBy"))}</div>
+          <div class="line">${esc(t("fin.signature"))}</div>
+        </div>
+        <div class="foot">${esc(t("fin.printedOn"))}: ${esc(new Date().toLocaleString())}</div>
+      </div>`;
+    printHtml(`${t("fin.receipt")} ${p.receipt_no ?? ""}`, body);
+  };
+
+  const exportPayments = () => {
+    if (payments.length === 0) {
+      toast.error(t("am.noData"));
+      return;
+    }
+    downloadCsv(
+      `fee-payments-${new Date().toISOString().slice(0, 10)}`,
+      payments,
+      [
+        { header: "Receipt No", pick: (r) => r.receipt_no },
+        { header: "Date", pick: (r) => r.payment_date },
+        { header: "Student", pick: (r) => studentMap[r.student_id ?? ""] ?? "" },
+        { header: "Title", pick: (r) => r.title },
+        { header: "Month", pick: (r) => r.month },
+        { header: "Amount", pick: (r) => r.amount },
+        { header: "Discount", pick: (r) => r.discount },
+        { header: "Paid", pick: (r) => r.paid_amount },
+        { header: "Method", pick: (r) => r.method },
+        { header: "Status", pick: (r) => r.status },
+      ],
+    );
+  };
 
   return (
     <div>
@@ -90,7 +191,10 @@ function FeesPage() {
         </TabsList>
 
         <TabsContent value="collections">
-          <div className="mb-4 flex justify-end">
+          <div className="mb-4 flex flex-wrap justify-end gap-2">
+            <Button variant="outline" onClick={exportPayments} disabled={payments.length === 0}>
+              <Download className="h-4 w-4" /> {t("fin.exportCsv")}
+            </Button>
             <Button onClick={() => { setEditPay(null); setPayDialog(true); }}>
               <Plus className="h-4 w-4" /> {t("fin.collectFee")}
             </Button>
@@ -99,6 +203,7 @@ function FeesPage() {
             <Table>
               <TableHeader>
                 <TableRow>
+                  <TableHead>{t("fin.receiptNo")}</TableHead>
                   <TableHead>{t("fin.student")}</TableHead>
                   <TableHead>{t("fin.title")}</TableHead>
                   <TableHead>{t("fin.month")}</TableHead>
@@ -111,13 +216,14 @@ function FeesPage() {
               </TableHeader>
               <TableBody>
                 {isLoading ? (
-                  <TableRow><TableCell colSpan={8} className="py-10 text-center text-muted-foreground">{t("common.loading")}</TableCell></TableRow>
+                  <TableRow><TableCell colSpan={9} className="py-10 text-center text-muted-foreground">{t("common.loading")}</TableCell></TableRow>
                 ) : payments.length === 0 ? (
-                  <TableRow><TableCell colSpan={8} className="py-10 text-center text-muted-foreground">{t("am.noData")}</TableCell></TableRow>
+                  <TableRow><TableCell colSpan={9} className="py-10 text-center text-muted-foreground">{t("am.noData")}</TableCell></TableRow>
                 ) : (
                   payments.map((p) => (
                     <TableRow key={p.id}>
-                      <TableCell className="font-semibold text-foreground">{studentMap[p.student_id] ?? "—"}</TableCell>
+                      <TableCell className="font-mono text-xs">{p.receipt_no || "—"}</TableCell>
+                      <TableCell className="font-semibold text-foreground">{studentMap[p.student_id ?? ""] ?? "—"}</TableCell>
                       <TableCell>{p.title}</TableCell>
                       <TableCell>{p.month || "—"}</TableCell>
                       <TableCell className="font-semibold">{formatMoney(p.paid_amount)}</TableCell>
@@ -129,6 +235,9 @@ function FeesPage() {
                       </TableCell>
                       <TableCell>{p.payment_date}</TableCell>
                       <TableCell className="text-right">
+                        <Button variant="ghost" size="icon" title={t("fin.printReceipt")} onClick={() => printReceipt(p)}>
+                          <Printer className="h-4 w-4" />
+                        </Button>
                         <Button variant="ghost" size="icon" onClick={() => { setEditPay(p); setPayDialog(true); }}>
                           <Pencil className="h-4 w-4" />
                         </Button>
