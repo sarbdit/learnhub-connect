@@ -80,6 +80,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         roles,
         loading,
         hasRole: (r) => roles.includes(r),
+        canManage: roles.some((r) => MANAGER_ROLES.includes(r)),
         signOut,
       }}
     >
