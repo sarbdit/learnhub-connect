@@ -1,0 +1,140 @@
+import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
+import {
+  GraduationCap,
+  LogOut,
+  Users,
+  BookOpen,
+  Wallet,
+  ClipboardCheck,
+  FileBarChart,
+  Settings,
+  Bell,
+} from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useApp, useLocalized } from "@/lib/app-settings";
+import { useAuth } from "@/hooks/use-auth";
+import { Button } from "@/components/ui/button";
+import { ThemeToggle, LanguageToggle } from "@/components/toggles";
+
+export const Route = createFileRoute("/_authenticated/dashboard")({
+  component: Dashboard,
+});
+
+const roleLabels: Record<string, string> = {
+  super_admin: "Super Admin",
+  principal: "Principal",
+  teacher: "Teacher",
+  accountant: "Accountant",
+  office_staff: "Office Staff",
+  student: "Student",
+  guardian: "Guardian",
+};
+
+function Dashboard() {
+  const { t, institution } = useApp();
+  const localized = useLocalized();
+  const { user, roles } = useAuth();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+
+  const name = localized(institution, "name") || t("app.name");
+  const isAdmin = roles.includes("super_admin") || roles.includes("principal");
+  const noRole = roles.length === 0;
+
+  const handleSignOut = async () => {
+    await queryClient.cancelQueries();
+    queryClient.clear();
+    await supabase.auth.signOut();
+    navigate({ to: "/auth", replace: true });
+  };
+
+  const tiles = [
+    { icon: Users, label: "Students & People", color: "bg-primary/10 text-primary" },
+    { icon: BookOpen, label: "Academics & Classes", color: "bg-cyan/15 text-cyan" },
+    { icon: ClipboardCheck, label: "Attendance", color: "bg-success/15 text-success" },
+    { icon: Wallet, label: "Fees & Accounting", color: "bg-primary/10 text-primary" },
+    { icon: FileBarChart, label: "Exams & Results", color: "bg-cyan/15 text-cyan" },
+    { icon: Bell, label: "Notices", color: "bg-success/15 text-success" },
+  ];
+
+  return (
+    <div className="min-h-screen bg-muted/30">
+      <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4">
+          <Link to="/" className="flex items-center gap-2">
+            <span className="grid h-9 w-9 place-items-center rounded-lg bg-gradient-primary text-primary-foreground">
+              <GraduationCap className="h-5 w-5" />
+            </span>
+            <span className="truncate font-extrabold text-foreground">{name}</span>
+          </Link>
+          <div className="flex items-center gap-1">
+            <LanguageToggle />
+            <ThemeToggle />
+            <Button variant="outline" size="sm" onClick={handleSignOut}>
+              <LogOut className="h-4 w-4" /> Sign out
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-6xl px-4 py-8">
+        <div className="rounded-2xl bg-gradient-primary p-6 text-primary-foreground shadow-elegant">
+          <p className="text-sm text-primary-foreground/80">{t("nav.dashboard")}</p>
+          <h1 className="mt-1 text-2xl font-extrabold">
+            {user?.user_metadata?.full_name || user?.email}
+          </h1>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {roles.length > 0 ? (
+              roles.map((r) => (
+                <span
+                  key={r}
+                  className="rounded-full bg-primary-foreground/15 px-3 py-1 text-xs font-semibold"
+                >
+                  {roleLabels[r] ?? r}
+                </span>
+              ))
+            ) : (
+              <span className="rounded-full bg-primary-foreground/15 px-3 py-1 text-xs font-semibold">
+                No role assigned yet
+              </span>
+            )}
+          </div>
+        </div>
+
+        {noRole && (
+          <div className="mt-6 rounded-2xl border border-dashed border-border bg-card p-6">
+            <div className="flex items-start gap-3">
+              <Settings className="h-6 w-6 text-primary" />
+              <div>
+                <p className="font-semibold text-foreground">Finish setting up your institution</p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  No administrator exists yet. Run the first-time setup to become the Super Admin and
+                  configure your institution.
+                </p>
+                <Button className="mt-4" onClick={() => navigate({ to: "/setup" })}>
+                  Go to Setup
+                </Button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {tiles.map((tile) => (
+            <div
+              key={tile.label}
+              className="rounded-2xl border border-border bg-card p-6 shadow-card transition-transform hover:-translate-y-1"
+            >
+              <span className={`grid h-12 w-12 place-items-center rounded-xl ${tile.color}`}>
+                <tile.icon className="h-6 w-6" />
+              </span>
+              <p className="mt-4 font-bold text-foreground">{tile.label}</p>
+              <p className="mt-1 text-sm text-muted-foreground">Coming soon in the next phase.</p>
+            </div>
+          ))}
+        </div>
+      </main>
+    </div>
+  );
+}
