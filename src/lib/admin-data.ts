@@ -13,6 +13,10 @@ export type FeeTypeRow = Tables<"fee_types">;
 export type FeePaymentRow = Tables<"fee_payments">;
 export type SalaryPaymentRow = Tables<"salary_payments">;
 export type TransactionRow = Tables<"transactions">;
+export type ExamRow = Tables<"exams">;
+export type ExamResultRow = Tables<"exam_results">;
+export type GradeScaleRow = Tables<"grade_scale">;
+export type NoticeRow = Tables<"notices">;
 
 export const adminKeys = {
   classes: ["admin", "classes"] as const,
@@ -26,7 +30,12 @@ export const adminKeys = {
   feePayments: ["admin", "fee_payments"] as const,
   salary: ["admin", "salary_payments"] as const,
   transactions: ["admin", "transactions"] as const,
+  exams: ["admin", "exams"] as const,
+  examResults: ["admin", "exam_results"] as const,
+  gradeScale: ["admin", "grade_scale"] as const,
+  notices: ["admin", "notices"] as const,
 };
+
 
 export function useClasses() {
   return useQuery({
