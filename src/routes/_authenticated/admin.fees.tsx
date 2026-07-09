@@ -1,0 +1,208 @@
+import { useMemo, useState } from "react";
+import { createFileRoute } from "@tanstack/react-router";
+import { Plus, Pencil, Wallet, Receipt } from "lucide-react";
+import { useApp, useLocalized } from "@/lib/app-settings";
+import { PageHeader } from "@/components/admin/AdminShell";
+import { DeleteButton } from "@/components/admin/DeleteButton";
+import { FeeTypeDialog } from "@/components/admin/FeeTypeDialog";
+import { FeePaymentDialog } from "@/components/admin/FeePaymentDialog";
+import {
+  useFeeTypes,
+  useFeePayments,
+  useStudents,
+  useClasses,
+  useInvalidateAdmin,
+  adminKeys,
+  type FeeTypeRow,
+  type FeePaymentRow,
+} from "@/lib/admin-data";
+import { formatMoney, sumBy } from "@/lib/format";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+
+export const Route = createFileRoute("/_authenticated/admin/fees")({
+  component: FeesPage,
+});
+
+function StatCard({ label, value, tone }: { label: string; value: string; tone?: string }) {
+  return (
+    <div className="rounded-2xl border border-border bg-card p-5 shadow-card">
+      <p className="text-sm font-semibold text-muted-foreground">{label}</p>
+      <p className={`mt-1 text-2xl font-extrabold ${tone ?? "text-foreground"}`}>{value}</p>
+    </div>
+  );
+}
+
+function FeesPage() {
+  const { t, lang } = useApp();
+  const localized = useLocalized();
+  const invalidate = useInvalidateAdmin();
+  const { data: feeTypes = [] } = useFeeTypes();
+  const { data: payments = [], isLoading } = useFeePayments();
+  const { data: students = [] } = useStudents();
+  const { data: classes = [] } = useClasses();
+
+  const [payDialog, setPayDialog] = useState(false);
+  const [editPay, setEditPay] = useState<FeePaymentRow | null>(null);
+  const [typeDialog, setTypeDialog] = useState(false);
+  const [editType, setEditType] = useState<FeeTypeRow | null>(null);
+
+  const studentMap = useMemo(
+    () => Object.fromEntries(students.map((s) => [s.id, (lang === "bn" ? s.full_name_bn : s.full_name) || s.full_name])),
+    [students, lang],
+  );
+  const classMap = useMemo(
+    () => Object.fromEntries(classes.map((c) => [c.id, (lang === "bn" ? c.name_bn : c.name) || c.name])),
+    [classes, lang],
+  );
+
+  const totalCollected = sumBy(payments, (p) => p.paid_amount);
+  const refreshPay = () => invalidate(adminKeys.feePayments);
+  const refreshType = () => invalidate(adminKeys.feeTypes);
+
+  return (
+    <div>
+      <PageHeader title={t("fin.fees")} description={t("fin.feesDesc")} />
+
+      <div className="mb-6 grid gap-4 sm:grid-cols-3">
+        <StatCard label={t("fin.totalCollected")} value={formatMoney(totalCollected)} tone="text-success" />
+        <StatCard label={t("fin.collections")} value={String(payments.length)} />
+        <StatCard label={t("fin.feeTypes")} value={String(feeTypes.length)} />
+      </div>
+
+      <Tabs defaultValue="collections">
+        <TabsList>
+          <TabsTrigger value="collections">
+            <Receipt className="h-4 w-4" /> {t("fin.collections")}
+          </TabsTrigger>
+          <TabsTrigger value="types">
+            <Wallet className="h-4 w-4" /> {t("fin.feeTypes")}
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="collections">
+          <div className="mb-4 flex justify-end">
+            <Button onClick={() => { setEditPay(null); setPayDialog(true); }}>
+              <Plus className="h-4 w-4" /> {t("fin.collectFee")}
+            </Button>
+          </div>
+          <div className="overflow-x-auto rounded-2xl border border-border bg-card shadow-card">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t("fin.student")}</TableHead>
+                  <TableHead>{t("fin.title")}</TableHead>
+                  <TableHead>{t("fin.month")}</TableHead>
+                  <TableHead>{t("fin.paidAmount")}</TableHead>
+                  <TableHead>{t("fin.method")}</TableHead>
+                  <TableHead>{t("am.status")}</TableHead>
+                  <TableHead>{t("fin.paymentDate")}</TableHead>
+                  <TableHead className="text-right">{t("am.actions")}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {isLoading ? (
+                  <TableRow><TableCell colSpan={8} className="py-10 text-center text-muted-foreground">{t("common.loading")}</TableCell></TableRow>
+                ) : payments.length === 0 ? (
+                  <TableRow><TableCell colSpan={8} className="py-10 text-center text-muted-foreground">{t("am.noData")}</TableCell></TableRow>
+                ) : (
+                  payments.map((p) => (
+                    <TableRow key={p.id}>
+                      <TableCell className="font-semibold text-foreground">{studentMap[p.student_id] ?? "—"}</TableCell>
+                      <TableCell>{p.title}</TableCell>
+                      <TableCell>{p.month || "—"}</TableCell>
+                      <TableCell className="font-semibold">{formatMoney(p.paid_amount)}</TableCell>
+                      <TableCell className="capitalize">{p.method}</TableCell>
+                      <TableCell>
+                        <Badge variant={p.status === "paid" ? "default" : p.status === "partial" ? "secondary" : "destructive"}>
+                          {t(`fin.${p.status}`)}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>{p.payment_date}</TableCell>
+                      <TableCell className="text-right">
+                        <Button variant="ghost" size="icon" onClick={() => { setEditPay(p); setPayDialog(true); }}>
+                          <Pencil className="h-4 w-4" />
+                        </Button>
+                        <DeleteButton table="fee_payments" id={p.id} onDeleted={refreshPay} />
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="types">
+          <div className="mb-4 flex justify-end">
+            <Button onClick={() => { setEditType(null); setTypeDialog(true); }}>
+              <Plus className="h-4 w-4" /> {t("fin.addFeeType")}
+            </Button>
+          </div>
+          <div className="overflow-x-auto rounded-2xl border border-border bg-card shadow-card">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t("am.name")}</TableHead>
+                  <TableHead>{t("am.class")}</TableHead>
+                  <TableHead>{t("fin.frequency")}</TableHead>
+                  <TableHead>{t("fin.amount")}</TableHead>
+                  <TableHead>{t("am.status")}</TableHead>
+                  <TableHead className="text-right">{t("am.actions")}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {feeTypes.length === 0 ? (
+                  <TableRow><TableCell colSpan={6} className="py-10 text-center text-muted-foreground">{t("am.noData")}</TableCell></TableRow>
+                ) : (
+                  feeTypes.map((f) => (
+                    <TableRow key={f.id}>
+                      <TableCell className="font-semibold text-foreground">{localized(f, "name") || f.name}</TableCell>
+                      <TableCell>{f.class_id ? classMap[f.class_id] : t("am.allClasses")}</TableCell>
+                      <TableCell>{t(f.frequency === "one_time" ? "fin.oneTime" : f.frequency === "yearly" ? "fin.yearly" : "fin.monthly")}</TableCell>
+                      <TableCell className="font-semibold">{formatMoney(f.amount)}</TableCell>
+                      <TableCell>
+                        <Badge variant={f.is_active ? "default" : "secondary"}>{f.is_active ? t("am.active") : t("am.inactive")}</Badge>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <Button variant="ghost" size="icon" onClick={() => { setEditType(f); setTypeDialog(true); }}>
+                          <Pencil className="h-4 w-4" />
+                        </Button>
+                        <DeleteButton table="fee_types" id={f.id} onDeleted={refreshType} />
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          </div>
+        </TabsContent>
+      </Tabs>
+
+      <FeePaymentDialog
+        open={payDialog}
+        onOpenChange={setPayDialog}
+        payment={editPay}
+        students={students}
+        feeTypes={feeTypes}
+        onSaved={refreshPay}
+      />
+      <FeeTypeDialog
+        open={typeDialog}
+        onOpenChange={setTypeDialog}
+        feeType={editType}
+        classes={classes}
+        onSaved={refreshType}
+      />
+    </div>
+  );
+}
