@@ -80,7 +80,8 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
 export function AdminShell({ children }: { children: ReactNode }) {
   const { t, institution } = useApp();
   const localized = useLocalized();
-  const { canManage, loading } = useAuth();
+  const { canManage, canManageFinance, canRecordAttendance, loading } = useAuth();
+  const hasAccess = canManage || canManageFinance || canRecordAttendance;
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [mobileOpen, setMobileOpen] = useState(false);
