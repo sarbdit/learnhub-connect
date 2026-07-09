@@ -89,10 +89,10 @@ export function FeeTypeDialog({ open, onOpenChange, feeType, classes, onSaved }:
     onSaved();
   };
 
-  const classOptions = [
-    { value: "", label: t("am.allClasses") },
-    ...classes.map((c) => ({ value: c.id, label: (lang === "bn" ? c.name_bn : c.name) || c.name })),
-  ];
+  const classOptions = classes.map((c) => ({
+    value: c.id,
+    label: (lang === "bn" ? c.name_bn : c.name) || c.name,
+  }));
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
