@@ -57,8 +57,8 @@ function Dashboard() {
   }[] = [
     { icon: Users, label: "Students & People", color: "bg-primary/10 text-primary", to: "/admin/students", ready: true },
     { icon: BookOpen, label: "Academics & Classes", color: "bg-cyan/15 text-cyan", to: "/admin/academics", ready: true },
-    { icon: ClipboardCheck, label: "Attendance", color: "bg-success/15 text-success" },
-    { icon: Wallet, label: "Fees & Accounting", color: "bg-primary/10 text-primary" },
+    { icon: ClipboardCheck, label: "Attendance", color: "bg-success/15 text-success", to: "/admin/attendance", ready: true },
+    { icon: Wallet, label: "Fees & Accounting", color: "bg-primary/10 text-primary", to: "/admin/fees", ready: true },
     { icon: FileBarChart, label: "Exams & Results", color: "bg-cyan/15 text-cyan" },
     { icon: Bell, label: "Notices", color: "bg-success/15 text-success" },
   ];
