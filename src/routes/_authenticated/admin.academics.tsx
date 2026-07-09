@@ -43,6 +43,7 @@ function AcademicsPage() {
   const [classDlg, setClassDlg] = useState<{ open: boolean; rec: ClassRow | null }>({ open: false, rec: null });
   const [sectionDlg, setSectionDlg] = useState<{ open: boolean; rec: SectionRow | null }>({ open: false, rec: null });
   const [subjectDlg, setSubjectDlg] = useState<{ open: boolean; rec: SubjectRow | null }>({ open: false, rec: null });
+  const [presetDlg, setPresetDlg] = useState(false);
 
   const classMap = useMemo(
     () => Object.fromEntries(classes.map((c) => [c.id, (lang === "bn" ? c.name_bn : c.name) || c.name])),
@@ -148,7 +149,15 @@ function AcademicsPage() {
 
         {/* Subjects */}
         <TabsContent value="subjects" className="mt-4">
-          <div className="mb-3 flex justify-end">
+          <div className="mb-3 flex flex-wrap justify-end gap-2">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setPresetDlg(true)}
+              disabled={classes.length === 0}
+            >
+              <Sparkles className="h-4 w-4" /> {t("am.presetSubjects")}
+            </Button>
             <Button size="sm" onClick={() => setSubjectDlg({ open: true, rec: null })}>
               <Plus className="h-4 w-4" /> {t("am.addSubject")}
             </Button>
