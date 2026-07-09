@@ -24,10 +24,14 @@ interface AuthCtx {
   loading: boolean;
   hasRole: (r: AppRole) => boolean;
   canManage: boolean;
+  canManageFinance: boolean;
+  canRecordAttendance: boolean;
   signOut: () => Promise<void>;
 }
 
 const MANAGER_ROLES: AppRole[] = ["super_admin", "principal", "office_staff"];
+const FINANCE_ROLES: AppRole[] = ["super_admin", "principal", "accountant", "office_staff"];
+const ATTENDANCE_ROLES: AppRole[] = ["super_admin", "principal", "office_staff", "teacher"];
 
 const Ctx = createContext<AuthCtx | null>(null);
 
@@ -81,6 +85,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         loading,
         hasRole: (r) => roles.includes(r),
         canManage: roles.some((r) => MANAGER_ROLES.includes(r)),
+        canManageFinance: roles.some((r) => FINANCE_ROLES.includes(r)),
+        canRecordAttendance: roles.some((r) => ATTENDANCE_ROLES.includes(r)),
         signOut,
       }}
     >
