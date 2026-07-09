@@ -23,8 +23,11 @@ interface AuthCtx {
   roles: AppRole[];
   loading: boolean;
   hasRole: (r: AppRole) => boolean;
+  canManage: boolean;
   signOut: () => Promise<void>;
 }
+
+const MANAGER_ROLES: AppRole[] = ["super_admin", "principal", "office_staff"];
 
 const Ctx = createContext<AuthCtx | null>(null);
 
