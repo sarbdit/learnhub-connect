@@ -113,6 +113,79 @@ export function useStaff() {
   });
 }
 
+export function useFeeTypes() {
+  return useQuery({
+    queryKey: adminKeys.feeTypes,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("fee_types")
+        .select("*")
+        .order("name", { ascending: true });
+      if (error) throw error;
+      return data as FeeTypeRow[];
+    },
+  });
+}
+
+export function useFeePayments() {
+  return useQuery({
+    queryKey: adminKeys.feePayments,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("fee_payments")
+        .select("*")
+        .order("payment_date", { ascending: false });
+      if (error) throw error;
+      return data as FeePaymentRow[];
+    },
+  });
+}
+
+export function useSalaryPayments() {
+  return useQuery({
+    queryKey: adminKeys.salary,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("salary_payments")
+        .select("*")
+        .order("payment_date", { ascending: false });
+      if (error) throw error;
+      return data as SalaryPaymentRow[];
+    },
+  });
+}
+
+export function useTransactions() {
+  return useQuery({
+    queryKey: adminKeys.transactions,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("transactions")
+        .select("*")
+        .order("date", { ascending: false });
+      if (error) throw error;
+      return data as TransactionRow[];
+    },
+  });
+}
+
+export function useAttendanceByDate(date: string) {
+  return useQuery({
+    queryKey: [...adminKeys.attendance, date],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("attendance")
+        .select("*")
+        .eq("date", date);
+      if (error) throw error;
+      return data as AttendanceRow[];
+    },
+    enabled: !!date,
+  });
+}
+
+
+
 /** Invalidate one admin resource after a mutation. */
 export function useInvalidateAdmin() {
   const qc = useQueryClient();
