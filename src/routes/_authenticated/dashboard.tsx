@@ -140,6 +140,23 @@ function Dashboard() {
           </div>
         )}
 
+        {roles.some((r) => r === "student" || r === "guardian") && (
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-5 shadow-card">
+            <div className="flex items-center gap-3">
+              <GraduationCap className="h-6 w-6 text-primary" />
+              <div>
+                <p className="font-bold text-foreground">{t("pt.title")}</p>
+                <p className="text-sm text-muted-foreground">
+                  {t("pt.results")} · {t("pt.attendance")} · {t("pt.fees")}
+                </p>
+              </div>
+            </div>
+            <Button onClick={() => navigate({ to: "/portal" })}>{t("pt.openPortal")}</Button>
+          </div>
+        )}
+
+
+
         <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {tiles.map((tile) => {
             const inner = (
