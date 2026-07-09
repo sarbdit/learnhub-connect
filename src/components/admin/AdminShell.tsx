@@ -103,7 +103,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
     );
   }
 
-  if (!canManage) {
+  if (!hasAccess) {
     return (
       <div className="grid min-h-screen place-items-center bg-muted/30 px-4">
         <div className="max-w-md rounded-2xl border border-border bg-card p-8 text-center shadow-card">
