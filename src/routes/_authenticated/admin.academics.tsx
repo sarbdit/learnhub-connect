@@ -1,10 +1,11 @@
 import { useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Plus, Pencil } from "lucide-react";
+import { Plus, Pencil, Sparkles } from "lucide-react";
 import { useApp, useLocalized } from "@/lib/app-settings";
 import { PageHeader } from "@/components/admin/AdminShell";
 import { DeleteButton } from "@/components/admin/DeleteButton";
 import { ClassDialog, SectionDialog, SubjectDialog } from "@/components/admin/AcademicsDialogs";
+import { SubjectPresetDialog } from "@/components/admin/SubjectPresetDialog";
 import {
   useClasses,
   useSections,
