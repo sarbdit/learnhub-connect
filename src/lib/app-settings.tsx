@@ -119,7 +119,8 @@ export function useApp() {
 /** Pick a localized field, e.g. localized(inst, "name") -> name_bn when lang=bn */
 export function useLocalized() {
   const { lang } = useApp();
-  return (obj: Record<string, unknown> | null | undefined, base: string): string => {
+  return (input: unknown, base: string): string => {
+    const obj = input as Record<string, unknown> | null | undefined;
     if (!obj) return "";
     const bnVal = obj[`${base}_bn`] as string | undefined;
     const enVal = obj[base] as string | undefined;
