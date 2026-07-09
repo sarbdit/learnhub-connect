@@ -36,6 +36,7 @@ function Overview() {
       label: t("am.teachers"),
       icon: UserCog,
       count: teachers.data?.length ?? 0,
+      sub: undefined as string | undefined,
       color: "bg-cyan/15 text-cyan",
     },
     {
@@ -43,6 +44,7 @@ function Overview() {
       label: t("am.staff"),
       icon: Briefcase,
       count: staff.data?.length ?? 0,
+      sub: undefined as string | undefined,
       color: "bg-success/15 text-success",
     },
     {
@@ -50,6 +52,7 @@ function Overview() {
       label: t("am.classes"),
       icon: Library,
       count: classes.data?.length ?? 0,
+      sub: undefined as string | undefined,
       color: "bg-primary/10 text-primary",
     },
   ] as const;
