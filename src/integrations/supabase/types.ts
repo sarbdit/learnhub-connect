@@ -68,6 +68,67 @@ export type Database = {
         }
         Relationships: []
       }
+      attendance: {
+        Row: {
+          class_id: string | null
+          created_at: string
+          date: string
+          id: string
+          recorded_by: string | null
+          remark: string | null
+          section_id: string | null
+          status: string
+          student_id: string
+          updated_at: string
+        }
+        Insert: {
+          class_id?: string | null
+          created_at?: string
+          date?: string
+          id?: string
+          recorded_by?: string | null
+          remark?: string | null
+          section_id?: string | null
+          status?: string
+          student_id: string
+          updated_at?: string
+        }
+        Update: {
+          class_id?: string | null
+          created_at?: string
+          date?: string
+          id?: string
+          recorded_by?: string | null
+          remark?: string | null
+          section_id?: string | null
+          status?: string
+          student_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "attendance_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "classes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "attendance_section_id_fkey"
+            columns: ["section_id"]
+            isOneToOne: false
+            referencedRelation: "sections"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "attendance_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       classes: {
         Row: {
           created_at: string
@@ -97,6 +158,119 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      fee_payments: {
+        Row: {
+          amount: number
+          created_at: string
+          discount: number
+          fee_type_id: string | null
+          id: string
+          method: string
+          month: string | null
+          note: string | null
+          paid_amount: number
+          payment_date: string
+          received_by: string | null
+          status: string
+          student_id: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          amount?: number
+          created_at?: string
+          discount?: number
+          fee_type_id?: string | null
+          id?: string
+          method?: string
+          month?: string | null
+          note?: string | null
+          paid_amount?: number
+          payment_date?: string
+          received_by?: string | null
+          status?: string
+          student_id: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          discount?: number
+          fee_type_id?: string | null
+          id?: string
+          method?: string
+          month?: string | null
+          note?: string | null
+          paid_amount?: number
+          payment_date?: string
+          received_by?: string | null
+          status?: string
+          student_id?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fee_payments_fee_type_id_fkey"
+            columns: ["fee_type_id"]
+            isOneToOne: false
+            referencedRelation: "fee_types"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fee_payments_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fee_types: {
+        Row: {
+          amount: number
+          class_id: string | null
+          created_at: string
+          frequency: string
+          id: string
+          is_active: boolean
+          name: string
+          name_bn: string | null
+          updated_at: string
+        }
+        Insert: {
+          amount?: number
+          class_id?: string | null
+          created_at?: string
+          frequency?: string
+          id?: string
+          is_active?: boolean
+          name: string
+          name_bn?: string | null
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          class_id?: string | null
+          created_at?: string
+          frequency?: string
+          id?: string
+          is_active?: boolean
+          name?: string
+          name_bn?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fee_types_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "classes"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       institution_settings: {
         Row: {
@@ -238,6 +412,54 @@ export type Database = {
           full_name?: string | null
           id?: string
           phone?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      salary_payments: {
+        Row: {
+          amount: number
+          created_at: string
+          employee_id: string | null
+          employee_name: string
+          employee_type: string
+          id: string
+          method: string
+          month: string | null
+          note: string | null
+          paid_by: string | null
+          payment_date: string
+          title: string | null
+          updated_at: string
+        }
+        Insert: {
+          amount?: number
+          created_at?: string
+          employee_id?: string | null
+          employee_name: string
+          employee_type?: string
+          id?: string
+          method?: string
+          month?: string | null
+          note?: string | null
+          paid_by?: string | null
+          payment_date?: string
+          title?: string | null
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          employee_id?: string | null
+          employee_name?: string
+          employee_type?: string
+          id?: string
+          method?: string
+          month?: string | null
+          note?: string | null
+          paid_by?: string | null
+          payment_date?: string
+          title?: string | null
           updated_at?: string
         }
         Relationships: []
@@ -540,6 +762,51 @@ export type Database = {
         }
         Relationships: []
       }
+      transactions: {
+        Row: {
+          amount: number
+          category: string | null
+          created_at: string
+          created_by: string | null
+          date: string
+          id: string
+          method: string
+          note: string | null
+          reference: string | null
+          title: string
+          type: string
+          updated_at: string
+        }
+        Insert: {
+          amount?: number
+          category?: string | null
+          created_at?: string
+          created_by?: string | null
+          date?: string
+          id?: string
+          method?: string
+          note?: string | null
+          reference?: string | null
+          title: string
+          type?: string
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          category?: string | null
+          created_at?: string
+          created_by?: string | null
+          date?: string
+          id?: string
+          method?: string
+          note?: string | null
+          reference?: string | null
+          title?: string
+          type?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -566,7 +833,9 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      can_manage_finance: { Args: { _user_id: string }; Returns: boolean }
       can_manage_people: { Args: { _user_id: string }; Returns: boolean }
+      can_record_attendance: { Args: { _user_id: string }; Returns: boolean }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
