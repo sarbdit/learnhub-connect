@@ -34,12 +34,11 @@ const roleLabels: Record<string, string> = {
 function Dashboard() {
   const { t, institution } = useApp();
   const localized = useLocalized();
-  const { user, roles } = useAuth();
+  const { user, roles, canManage } = useAuth();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
   const name = localized(institution, "name") || t("app.name");
-  const isAdmin = roles.includes("super_admin") || roles.includes("principal");
   const noRole = roles.length === 0;
 
   const handleSignOut = async () => {
@@ -49,9 +48,15 @@ function Dashboard() {
     navigate({ to: "/auth", replace: true });
   };
 
-  const tiles = [
-    { icon: Users, label: "Students & People", color: "bg-primary/10 text-primary" },
-    { icon: BookOpen, label: "Academics & Classes", color: "bg-cyan/15 text-cyan" },
+  const tiles: {
+    icon: typeof Users;
+    label: string;
+    color: string;
+    to?: string;
+    ready?: boolean;
+  }[] = [
+    { icon: Users, label: "Students & People", color: "bg-primary/10 text-primary", to: "/admin/students", ready: true },
+    { icon: BookOpen, label: "Academics & Classes", color: "bg-cyan/15 text-cyan", to: "/admin/academics", ready: true },
     { icon: ClipboardCheck, label: "Attendance", color: "bg-success/15 text-success" },
     { icon: Wallet, label: "Fees & Accounting", color: "bg-primary/10 text-primary" },
     { icon: FileBarChart, label: "Exams & Results", color: "bg-cyan/15 text-cyan" },
@@ -120,19 +125,46 @@ function Dashboard() {
           </div>
         )}
 
-        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {tiles.map((tile) => (
-            <div
-              key={tile.label}
-              className="rounded-2xl border border-border bg-card p-6 shadow-card transition-transform hover:-translate-y-1"
-            >
-              <span className={`grid h-12 w-12 place-items-center rounded-xl ${tile.color}`}>
-                <tile.icon className="h-6 w-6" />
-              </span>
-              <p className="mt-4 font-bold text-foreground">{tile.label}</p>
-              <p className="mt-1 text-sm text-muted-foreground">Coming soon in the next phase.</p>
+        {canManage && (
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-5 shadow-card">
+            <div className="flex items-center gap-3">
+              <Settings className="h-6 w-6 text-primary" />
+              <div>
+                <p className="font-bold text-foreground">Admin Panel</p>
+                <p className="text-sm text-muted-foreground">
+                  Manage students, teachers, staff and academic structure.
+                </p>
+              </div>
             </div>
-          ))}
+            <Button onClick={() => navigate({ to: "/admin" })}>Open Admin Panel</Button>
+          </div>
+        )}
+
+        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {tiles.map((tile) => {
+            const inner = (
+              <>
+                <span className={`grid h-12 w-12 place-items-center rounded-xl ${tile.color}`}>
+                  <tile.icon className="h-6 w-6" />
+                </span>
+                <p className="mt-4 font-bold text-foreground">{tile.label}</p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {tile.ready ? "Manage records" : "Coming soon in the next phase."}
+                </p>
+              </>
+            );
+            const cls =
+              "block rounded-2xl border border-border bg-card p-6 shadow-card transition-transform hover:-translate-y-1";
+            return tile.ready && tile.to && canManage ? (
+              <Link key={tile.label} to={tile.to} className={cls}>
+                {inner}
+              </Link>
+            ) : (
+              <div key={tile.label} className={cls}>
+                {inner}
+              </div>
+            );
+          })}
         </div>
       </main>
     </div>
