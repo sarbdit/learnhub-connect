@@ -16,6 +16,10 @@ import {
   Wallet,
   BadgeDollarSign,
   Landmark,
+  FileBarChart,
+  ClipboardList,
+  Trophy,
+  Bell,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useApp, useLocalized } from "@/lib/app-settings";
