@@ -413,12 +413,14 @@ function FeesPage() {
 
       <FeePaymentDialog
         open={payDialog}
-        onOpenChange={setPayDialog}
+        onOpenChange={(v) => { setPayDialog(v); if (!v) setPrefillStudentId(null); }}
         payment={editPay}
+        prefillStudentId={prefillStudentId}
         students={students}
         feeTypes={feeTypes}
         onSaved={refreshPay}
       />
+
       <FeeTypeDialog
         open={typeDialog}
         onOpenChange={setTypeDialog}
