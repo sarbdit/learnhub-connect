@@ -507,16 +507,26 @@ function NotificationsPage() {
                       </TableCell>
                     </TableRow>
                   ) : (
-                    recipients.map((r) => (
-                      <TableRow key={r.id}>
+                    recipients.map((r) => {
+                      const smsOk = smsAllowed(r);
+                      const waOk = waAllowed(r);
+                      return (
+                      <TableRow key={r.id} className={!smsOk && !waOk ? "opacity-60" : undefined}>
                         <TableCell>
                           <Checkbox
                             checked={selected.has(r.id)}
-                            disabled={!r.phone}
+                            disabled={!r.phone || !smsOk}
                             onCheckedChange={() => toggle(r.id)}
                           />
                         </TableCell>
-                        <TableCell className="font-medium">{r.name}</TableCell>
+                        <TableCell className="font-medium">
+                          {r.name}
+                          {!smsOk && (
+                            <Badge variant="outline" className="ml-2 text-[10px]">
+                              {t("nt.smsOptedOut")}
+                            </Badge>
+                          )}
+                        </TableCell>
                         <TableCell>
                           {r.phone || (
                             <span className="text-xs text-muted-foreground">{t("nt.noPhone")}</span>
@@ -543,7 +553,8 @@ function NotificationsPage() {
                             <Button
                               variant="outline"
                               size="sm"
-                              disabled={!r.phone}
+                              disabled={!r.phone || !waOk}
+                              title={!waOk ? t("nt.waOptedOut") : undefined}
                               onClick={() => handleWhatsApp(r)}
                             >
                               <MessageCircle className="h-4 w-4 text-success" />
@@ -551,7 +562,9 @@ function NotificationsPage() {
                           </div>
                         </TableCell>
                       </TableRow>
-                    ))
+                      );
+                    })
+
                   )}
                 </TableBody>
               </Table>
