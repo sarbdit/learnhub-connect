@@ -324,6 +324,7 @@ function WebsitePage() {
               items={content.teachers as unknown as Row[]}
               onChange={(v) => set("teachers", v as unknown as LandingContent["teachers"])}
               previewKey="photo_url"
+              folder="teachers"
               addLabel={t("wc.add.teacher")}
               emptyLabel={t("wc.empty")}
               fields={[
@@ -331,7 +332,7 @@ function WebsitePage() {
                 { key: "name_bn", label: t("wc.f.nameBn") },
                 { key: "role", label: t("wc.f.role") },
                 { key: "role_bn", label: t("wc.f.roleBn") },
-                { key: "photo_url", label: t("wc.f.photo"), full: true },
+                { key: "photo_url", label: t("wc.f.photo"), image: true, full: true },
               ]}
             />
           </TabsContent>
@@ -341,6 +342,7 @@ function WebsitePage() {
               items={content.successes as unknown as Row[]}
               onChange={(v) => set("successes", v as unknown as LandingContent["successes"])}
               previewKey="photo_url"
+              folder="success"
               addLabel={t("wc.add.success")}
               emptyLabel={t("wc.empty")}
               fields={[
@@ -349,7 +351,7 @@ function WebsitePage() {
                 { key: "result", label: t("wc.f.result") },
                 { key: "result_bn", label: t("wc.f.resultBn") },
                 { key: "year", label: t("wc.f.year") },
-                { key: "photo_url", label: t("wc.f.photo") },
+                { key: "photo_url", label: t("wc.f.photo"), image: true },
               ]}
             />
           </TabsContent>
@@ -359,10 +361,11 @@ function WebsitePage() {
               items={content.gallery as unknown as Row[]}
               onChange={(v) => set("gallery", v as unknown as LandingContent["gallery"])}
               previewKey="url"
+              folder="gallery"
               addLabel={t("wc.add.gallery")}
               emptyLabel={t("wc.empty")}
               fields={[
-                { key: "url", label: t("wc.f.imageUrl"), full: true },
+                { key: "url", label: t("wc.f.imageUrl"), image: true, full: true },
                 { key: "caption", label: t("wc.f.caption") },
                 { key: "caption_bn", label: t("wc.f.captionBn") },
               ]}
@@ -373,6 +376,7 @@ function WebsitePage() {
             <ArrayEditor
               items={content.calendar as unknown as Row[]}
               onChange={(v) => set("calendar", v as unknown as LandingContent["calendar"])}
+              folder="calendar"
               addLabel={t("wc.add.calendar")}
               emptyLabel={t("wc.empty")}
               fields={[
@@ -387,6 +391,7 @@ function WebsitePage() {
             <ArrayEditor
               items={content.faqs as unknown as Row[]}
               onChange={(v) => set("faqs", v as unknown as LandingContent["faqs"])}
+              folder="faq"
               addLabel={t("wc.add.faq")}
               emptyLabel={t("wc.empty")}
               fields={[
