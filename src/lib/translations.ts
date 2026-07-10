@@ -222,7 +222,7 @@ export const translations: Record<Lang, Dict> = {
     "am.absent": "অনুপস্থিত",
     "am.late": "বিলম্বে",
     "am.students2": "শিক্ষার্থী",
-    "am.noData": "কোনো তথ্য নেই",
+    
     "am.analytics": "বিশ্লেষণ",
     "am.dob": "জন্ম তারিখ",
     "am.phone": "মোবাইল",
