@@ -45,7 +45,6 @@ export function PhotoUploadField({ label, value, folder, onChange, className }: 
       <div className="flex items-center gap-3">
         <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-lg border border-border bg-muted">
           {value ? (
-            // eslint-disable-next-line @next/next/no-img-element
             <img src={value} alt="" className="h-full w-full object-cover" />
           ) : (
             <div className="flex h-full w-full items-center justify-center text-muted-foreground">
