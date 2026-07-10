@@ -11,9 +11,10 @@ import { AdmissionDialog } from "@/components/AdmissionForm";
 const navKeys = [
   { key: "nav.about", href: "#about" },
   { key: "nav.courses", href: "#courses" },
-  { key: "nav.facilities", href: "#facilities" },
   { key: "nav.teachers", href: "#teachers" },
+  { key: "nav.gallery", href: "#gallery" },
   { key: "nav.notices", href: "#notices" },
+  { key: "nav.faq", href: "#faq" },
   { key: "nav.contact", href: "#contact" },
 ];
 
