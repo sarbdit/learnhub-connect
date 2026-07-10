@@ -348,7 +348,7 @@ function NotificationsPage() {
   }
 
   async function handleSendAllSms() {
-    const chosen = withPhone.filter((r) => selected.has(r.id));
+    const chosen = smsEligible.filter((r) => selected.has(r.id));
     if (chosen.length === 0) {
       toast.error(t("nt.selectRecipients"));
       return;
