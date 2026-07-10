@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { Save } from "lucide-react";
+import { Save, Download, Upload } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { downloadCsv, parseCsv } from "@/lib/csv";
 import { useApp } from "@/lib/app-settings";
 import { useAuth } from "@/hooks/use-auth";
 import { PageHeader } from "@/components/admin/AdminShell";
@@ -91,6 +92,69 @@ function MarksPage() {
 
   const ready = examId && classId && subjectId && roster.length > 0;
 
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  const studentName = (s: (typeof roster)[number]) =>
+    (lang === "bn" ? s.full_name_bn : s.full_name) || s.full_name;
+
+  const handleTemplate = () => {
+    if (!ready) return;
+    const subjName = subject ? (lang === "bn" ? subject.name_bn : subject.name) || subject.name : "";
+    downloadCsv(
+      `marks-template-${subjName || "subject"}.csv`,
+      roster,
+      [
+        { header: "student_code", pick: (s) => s.student_code ?? "" },
+        { header: "roll", pick: (s) => s.roll ?? "" },
+        { header: "name", pick: (s) => studentName(s) },
+        { header: "marks", pick: (s) => (entries[s.id]?.absent ? "" : entries[s.id]?.marks ?? "") },
+        { header: "absent", pick: (s) => (entries[s.id]?.absent ? "1" : "") },
+      ],
+    );
+  };
+
+  const handleImportFile = async (file: File) => {
+    let rows: Record<string, string>[];
+    try {
+      rows = parseCsv(await file.text());
+    } catch {
+      toast.error(t("ex.importInvalid"));
+      return;
+    }
+    if (rows.length === 0 || (!("marks" in rows[0]) && !("absent" in rows[0]))) {
+      toast.error(t("ex.importInvalid"));
+      return;
+    }
+
+    // Build lookup maps for matching by student code or roll.
+    const byCode = new Map(roster.filter((s) => s.student_code).map((s) => [String(s.student_code).toLowerCase(), s.id]));
+    const byRoll = new Map(roster.filter((s) => s.roll != null).map((s) => [String(s.roll).toLowerCase(), s.id]));
+
+    const next: Record<string, Entry> = { ...entries };
+    let matched = 0;
+    for (const row of rows) {
+      const code = (row["student_code"] ?? "").toLowerCase();
+      const roll = (row["roll"] ?? "").toLowerCase();
+      const id = (code && byCode.get(code)) || (roll && byRoll.get(roll)) || null;
+      if (!id) continue;
+      const absentRaw = (row["absent"] ?? "").toLowerCase().trim();
+      const absent = ["1", "true", "yes", "y"].includes(absentRaw);
+      next[id] = {
+        marks: absent ? "" : (row["marks"] ?? "").trim(),
+        absent,
+      };
+      matched++;
+    }
+
+    if (matched === 0) {
+      toast.error(t("ex.importNoMatch"));
+      return;
+    }
+    setEntries(next);
+    toast.success(`${matched} ${t("ex.importLoaded")}`, { description: t("ex.importReview") });
+  };
+
+
   const handleSave = async () => {
     if (!ready) return;
     setBusy(true);
@@ -170,14 +234,36 @@ function MarksPage() {
       </div>
 
       {ready && (
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <span className="text-sm font-semibold text-muted-foreground">
-            {t("ex.fullMarks")}: {fullMarks} · {t("ex.pass")}: {passMarks}
-          </span>
-          <Button onClick={() => void handleSave()} disabled={busy}>
-            <Save className="h-4 w-4" /> {busy ? t("am.saving") : t("ex.saveMarks")}
-          </Button>
-        </div>
+        <>
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
+            <span className="text-sm font-semibold text-muted-foreground">
+              {t("ex.fullMarks")}: {fullMarks} · {t("ex.pass")}: {passMarks}
+            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button variant="outline" onClick={handleTemplate}>
+                <Download className="h-4 w-4" /> {t("ex.downloadTemplate")}
+              </Button>
+              <Button variant="outline" onClick={() => fileRef.current?.click()}>
+                <Upload className="h-4 w-4" /> {t("ex.importCsv")}
+              </Button>
+              <input
+                ref={fileRef}
+                type="file"
+                accept=".csv,text/csv"
+                className="hidden"
+                onChange={(ev) => {
+                  const f = ev.target.files?.[0];
+                  if (f) void handleImportFile(f);
+                  ev.target.value = "";
+                }}
+              />
+              <Button onClick={() => void handleSave()} disabled={busy}>
+                <Save className="h-4 w-4" /> {busy ? t("am.saving") : t("ex.saveMarks")}
+              </Button>
+            </div>
+          </div>
+          <p className="mb-4 text-xs text-muted-foreground">{t("ex.importHint")}</p>
+        </>
       )}
 
       <div className="rounded-2xl border border-border bg-card shadow-card">
