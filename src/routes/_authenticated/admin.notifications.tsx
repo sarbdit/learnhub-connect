@@ -285,11 +285,20 @@ function NotificationsPage() {
     instName,
   ]);
 
-  // Selection: default to all recipients that have a phone number.
+  // Preference-aware eligibility per channel.
+  const smsAllowed = (r: Recipient) =>
+    isChannelEnabled(prefIndex, r.studentId, trigger, "sms");
+  const waAllowed = (r: Recipient) =>
+    isChannelEnabled(prefIndex, r.studentId, trigger, "whatsapp");
+
+  const withPhone = recipients.filter((r) => r.phone);
+  const smsEligible = withPhone.filter(smsAllowed);
+
+  // Selection: default to recipients with a phone number that allow SMS.
   const [selected, setSelected] = useState<Set<string>>(new Set());
-  const selectionSig = `${trigger}|${date}|${examId}|${noticeId}|${recipients.length}`;
+  const selectionSig = `${trigger}|${date}|${examId}|${noticeId}|${recipients.length}|${preferences.length}`;
   useEffect(() => {
-    setSelected(new Set(recipients.filter((r) => r.phone).map((r) => r.id)));
+    setSelected(new Set(smsEligible.map((r) => r.id)));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectionSig]);
 
@@ -301,7 +310,6 @@ function NotificationsPage() {
       return next;
     });
 
-  const withPhone = recipients.filter((r) => r.phone);
 
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const runSms = useServerFn(sendBulkSms);
