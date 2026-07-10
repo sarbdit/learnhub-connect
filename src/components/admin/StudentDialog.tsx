@@ -65,6 +65,7 @@ const empty = (): FormState => ({
   guardian_phone: "",
   guardian_relation: "",
   status: "active",
+  photo_url: "",
 });
 
 export function StudentDialog({ open, onOpenChange, student, classes, sections, onSaved }: Props) {
