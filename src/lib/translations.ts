@@ -933,6 +933,27 @@ export const translations: Record<Lang, Dict> = {
     "fin.serial": "SL",
     "fin.grandTotalDue": "Grand Total Due",
 
+    // uploads (photo & documents)
+    "up.photo": "Photo",
+    "up.upload": "Upload",
+    "up.change": "Change",
+    "up.uploading": "Uploading...",
+    "up.uploaded": "Uploaded",
+    "up.remove": "Remove",
+    "up.removed": "Removed",
+    "up.failed": "Upload failed",
+    "up.tooLarge": "File is too large",
+    "up.documents": "Documents",
+    "up.docType": "Document type",
+    "up.docNid": "NID",
+    "up.docBirth": "Birth Certificate",
+    "up.docMarksheet": "Marksheet",
+    "up.docOther": "Other",
+    "up.uploadDoc": "Upload Document",
+    "up.noDocs": "No documents",
+    "up.saveFirst": "Save the student first to add photo & documents.",
+
+
     // exams & results
     "ex.title": "Exams",
     "ex.desc": "Create exams, enter marks, and publish results.",
