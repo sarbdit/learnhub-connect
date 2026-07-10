@@ -218,6 +218,11 @@ export function StudentDialog({ open, onOpenChange, student, classes, sections, 
           <TextField label={t("am.guardianRelation")} value={form.guardian_relation} onChange={(v) => set("guardian_relation", v)} />
           <TextAreaField label={t("am.address")} value={form.address} onChange={(v) => set("address", v)} className="sm:col-span-2" />
         </div>
+        {student ? (
+          <StudentDocuments studentId={student.id} />
+        ) : (
+          <p className="text-xs text-muted-foreground">{t("up.saveFirst")}</p>
+        )}
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             {t("am.cancel")}
