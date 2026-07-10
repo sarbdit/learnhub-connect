@@ -197,7 +197,7 @@ function WebsitePage() {
           <TabsContent value="teachers" className="mt-0">
             <ArrayEditor
               items={content.teachers as unknown as Row[]}
-              onChange={(v) => set("teachers", v as LandingContent["teachers"])}
+              onChange={(v) => set("teachers", v as unknown as LandingContent["teachers"])}
               previewKey="photo_url"
               addLabel={t("wc.add.teacher")}
               emptyLabel={t("wc.empty")}
@@ -214,7 +214,7 @@ function WebsitePage() {
           <TabsContent value="success" className="mt-0">
             <ArrayEditor
               items={content.successes as unknown as Row[]}
-              onChange={(v) => set("successes", v as LandingContent["successes"])}
+              onChange={(v) => set("successes", v as unknown as LandingContent["successes"])}
               previewKey="photo_url"
               addLabel={t("wc.add.success")}
               emptyLabel={t("wc.empty")}
@@ -232,7 +232,7 @@ function WebsitePage() {
           <TabsContent value="gallery" className="mt-0">
             <ArrayEditor
               items={content.gallery as unknown as Row[]}
-              onChange={(v) => set("gallery", v as LandingContent["gallery"])}
+              onChange={(v) => set("gallery", v as unknown as LandingContent["gallery"])}
               previewKey="url"
               addLabel={t("wc.add.gallery")}
               emptyLabel={t("wc.empty")}
@@ -247,7 +247,7 @@ function WebsitePage() {
           <TabsContent value="calendar" className="mt-0">
             <ArrayEditor
               items={content.calendar as unknown as Row[]}
-              onChange={(v) => set("calendar", v as LandingContent["calendar"])}
+              onChange={(v) => set("calendar", v as unknown as LandingContent["calendar"])}
               addLabel={t("wc.add.calendar")}
               emptyLabel={t("wc.empty")}
               fields={[
@@ -261,7 +261,7 @@ function WebsitePage() {
           <TabsContent value="faq" className="mt-0">
             <ArrayEditor
               items={content.faqs as unknown as Row[]}
-              onChange={(v) => set("faqs", v as LandingContent["faqs"])}
+              onChange={(v) => set("faqs", v as unknown as LandingContent["faqs"])}
               addLabel={t("wc.add.faq")}
               emptyLabel={t("wc.empty")}
               fields={[
