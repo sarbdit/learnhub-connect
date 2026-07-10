@@ -868,6 +868,11 @@ export const translations: Record<Lang, Dict> = {
     "fin.totalBilled": "Total Billed",
     "fin.noDue": "No dues outstanding",
     "fin.collectDue": "Collect Due",
+    "fin.printReport": "Print / PDF",
+    "fin.roll": "Roll",
+    "fin.guardianPhone": "Guardian Phone",
+    "fin.serial": "SL",
+    "fin.grandTotalDue": "Grand Total Due",
 
     // exams & results
     "ex.title": "Exams",
