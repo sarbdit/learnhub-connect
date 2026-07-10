@@ -99,7 +99,6 @@ function MarksPage() {
 
   const handleTemplate = () => {
     if (!ready) return;
-    const examName = exams.find((e) => e.id === examId);
     const subjName = subject ? (lang === "bn" ? subject.name_bn : subject.name) || subject.name : "";
     downloadCsv(
       `marks-template-${subjName || "subject"}.csv`,
@@ -108,11 +107,10 @@ function MarksPage() {
         { header: "student_code", pick: (s) => s.student_code ?? "" },
         { header: "roll", pick: (s) => s.roll ?? "" },
         { header: "name", pick: (s) => studentName(s) },
-        { header: "marks", pick: (s) => entries[s.id]?.absent ? "" : entries[s.id]?.marks ?? "" },
+        { header: "marks", pick: (s) => (entries[s.id]?.absent ? "" : entries[s.id]?.marks ?? "") },
         { header: "absent", pick: (s) => (entries[s.id]?.absent ? "1" : "") },
       ],
     );
-    void examName;
   };
 
   const handleImportFile = async (file: File) => {
