@@ -24,6 +24,7 @@ import {
   FileDown,
   Settings,
   Globe,
+  Printer,
 
 
 } from "lucide-react";
