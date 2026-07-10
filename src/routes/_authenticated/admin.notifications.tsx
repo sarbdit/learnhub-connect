@@ -92,6 +92,8 @@ function NotificationsPage() {
   const { data: gradeScale = [] } = useGradeScale();
   const { data: notices = [] } = useNotices();
   const { data: templates = [] } = useNotificationTemplates();
+  const { data: preferences = [] } = useNotificationPreferences();
+  const prefIndex = useMemo(() => indexPreferences(preferences), [preferences]);
 
   const [trigger, setTrigger] = useState<TriggerKey>("fee_due");
   const [date, setDate] = useState(todayISO());
