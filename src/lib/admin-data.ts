@@ -256,6 +256,20 @@ export function useNotices() {
   });
 }
 
+export function useAdmissions() {
+  return useQuery({
+    queryKey: adminKeys.admissions,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("admission_applications")
+        .select("*")
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data as AdmissionRow[];
+    },
+  });
+}
+
 /** Grade + point for a percentage, from a grade scale. */
 export function gradeFor(percent: number, scale: GradeScaleRow[]) {
   const band = scale.find((g) => percent >= Number(g.min_percent) && percent <= Number(g.max_percent));
