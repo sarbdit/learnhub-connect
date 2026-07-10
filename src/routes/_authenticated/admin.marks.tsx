@@ -51,7 +51,8 @@ function MarksPage() {
   const [entries, setEntries] = useState<Record<string, Entry>>({});
   const [busy, setBusy] = useState(false);
 
-  const { data: results = [] } = useExamResults(examId);
+  const { data: resultsData } = useExamResults(examId);
+  const results = resultsData ?? EMPTY_RESULTS;
 
   const subject = subjects.find((s) => s.id === subjectId);
   const fullMarks = subject?.full_marks ?? 100;
