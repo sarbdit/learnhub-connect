@@ -385,7 +385,10 @@ function FeesPage() {
         </TabsContent>
 
         <TabsContent value="due">
-          <div className="mb-4 flex flex-wrap justify-end gap-2">
+          <div class="mb-4 flex flex-wrap justify-end gap-2">
+            <Button variant="outline" onClick={printDueReport} disabled={dueRows.length === 0}>
+              <Printer className="h-4 w-4" /> {t("fin.printReport")}
+            </Button>
             <Button variant="outline" onClick={exportDue} disabled={dueRows.length === 0}>
               <Download className="h-4 w-4" /> {t("fin.exportCsv")}
             </Button>
