@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { MessageCircle, Send, Copy, Check, Download } from "lucide-react";
+import { MessageCircle, Send, Copy, Check, Download, Clock } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useApp, useLocalized } from "@/lib/app-settings";
 import { PageHeader } from "@/components/admin/AdminShell";
