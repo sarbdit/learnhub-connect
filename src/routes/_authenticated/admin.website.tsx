@@ -1,12 +1,22 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Plus, Trash2, ChevronUp, ChevronDown, ImageIcon } from "lucide-react";
+import {
+  Plus,
+  Trash2,
+  ChevronUp,
+  ChevronDown,
+  ImageIcon,
+  Upload,
+  Loader2,
+  X,
+} from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useApp } from "@/lib/app-settings";
 import { useAuth } from "@/hooks/use-auth";
 import { getLandingContent, type LandingContent } from "@/lib/landing-content";
+import { uploadWebsiteImage } from "@/lib/uploads";
 import { PageHeader } from "@/components/admin/AdminShell";
 import { TextField, TextAreaField } from "@/components/admin/fields";
 import { Button } from "@/components/ui/button";
@@ -23,6 +33,110 @@ export const Route = createFileRoute("/_authenticated/admin/website")({
 
 type Row = Record<string, string>;
 
+type FieldDef = {
+  key: string;
+  label: string;
+  area?: boolean;
+  full?: boolean;
+  image?: boolean;
+};
+
+function ImageField({
+  label,
+  value,
+  folder,
+  onChange,
+  className,
+}: {
+  label: string;
+  value: string;
+  folder: string;
+  onChange: (v: string) => void;
+  className?: string;
+}) {
+  const { t } = useApp();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+
+  const handleFile = async (file: File | undefined) => {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      toast.error(t("wc.img.invalid"));
+      return;
+    }
+    setBusy(true);
+    try {
+      const { url } = await uploadWebsiteImage(folder, file);
+      onChange(url);
+      toast.success(t("wc.img.uploaded"));
+    } catch (err) {
+      toast.error(t("st.error"), {
+        description: err instanceof Error ? err.message : String(err),
+      });
+    } finally {
+      setBusy(false);
+      if (inputRef.current) inputRef.current.value = "";
+    }
+  };
+
+  return (
+    <div className={className}>
+      <label className="mb-1.5 block text-sm font-medium text-foreground">{label}</label>
+      <div className="flex items-start gap-3">
+        <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-lg border border-border bg-muted">
+          {value ? (
+            <>
+              <img src={value} alt="" className="h-full w-full object-cover" />
+              <button
+                type="button"
+                onClick={() => onChange("")}
+                className="absolute right-0.5 top-0.5 grid h-5 w-5 place-items-center rounded-full bg-background/90 text-destructive shadow-sm"
+                aria-label={t("wc.img.remove")}
+              >
+                <X className="h-3 w-3" />
+              </button>
+            </>
+          ) : (
+            <span className="grid h-full w-full place-items-center text-muted-foreground">
+              <ImageIcon className="h-6 w-6" />
+            </span>
+          )}
+        </div>
+        <div className="flex-1 space-y-2">
+          <input
+            ref={inputRef}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={(e) => void handleFile(e.target.files?.[0])}
+          />
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={busy}
+            onClick={() => inputRef.current?.click()}
+          >
+            {busy ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Upload className="h-4 w-4" />
+            )}
+            {busy ? t("wc.img.uploading") : t("wc.img.upload")}
+          </Button>
+          <input
+            type="url"
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            placeholder={t("wc.img.urlPlaceholder")}
+            className="w-full rounded-lg border border-input bg-background px-3 py-1.5 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function ArrayEditor({
   items,
   onChange,
@@ -30,13 +144,15 @@ function ArrayEditor({
   addLabel,
   emptyLabel,
   previewKey,
+  folder,
 }: {
   items: Row[];
   onChange: (next: Row[]) => void;
-  fields: { key: string; label: string; area?: boolean; full?: boolean }[];
+  fields: FieldDef[];
   addLabel: string;
   emptyLabel: string;
   previewKey?: string;
+  folder: string;
 }) {
   const setItem = (idx: number, key: string, value: string) =>
     onChange(items.map((it, i) => (i === idx ? { ...it, [key]: value } : it)));
@@ -94,7 +210,16 @@ function ArrayEditor({
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             {fields.map((f) =>
-              f.area ? (
+              f.image ? (
+                <ImageField
+                  key={f.key}
+                  label={f.label}
+                  value={item[f.key] ?? ""}
+                  folder={folder}
+                  onChange={(v) => setItem(idx, f.key, v)}
+                  className={f.full ? "sm:col-span-2" : undefined}
+                />
+              ) : f.area ? (
                 <TextAreaField
                   key={f.key}
                   label={f.label}
@@ -199,6 +324,7 @@ function WebsitePage() {
               items={content.teachers as unknown as Row[]}
               onChange={(v) => set("teachers", v as unknown as LandingContent["teachers"])}
               previewKey="photo_url"
+              folder="teachers"
               addLabel={t("wc.add.teacher")}
               emptyLabel={t("wc.empty")}
               fields={[
@@ -206,7 +332,7 @@ function WebsitePage() {
                 { key: "name_bn", label: t("wc.f.nameBn") },
                 { key: "role", label: t("wc.f.role") },
                 { key: "role_bn", label: t("wc.f.roleBn") },
-                { key: "photo_url", label: t("wc.f.photo"), full: true },
+                { key: "photo_url", label: t("wc.f.photo"), image: true, full: true },
               ]}
             />
           </TabsContent>
@@ -216,6 +342,7 @@ function WebsitePage() {
               items={content.successes as unknown as Row[]}
               onChange={(v) => set("successes", v as unknown as LandingContent["successes"])}
               previewKey="photo_url"
+              folder="success"
               addLabel={t("wc.add.success")}
               emptyLabel={t("wc.empty")}
               fields={[
@@ -224,7 +351,7 @@ function WebsitePage() {
                 { key: "result", label: t("wc.f.result") },
                 { key: "result_bn", label: t("wc.f.resultBn") },
                 { key: "year", label: t("wc.f.year") },
-                { key: "photo_url", label: t("wc.f.photo") },
+                { key: "photo_url", label: t("wc.f.photo"), image: true },
               ]}
             />
           </TabsContent>
@@ -234,10 +361,11 @@ function WebsitePage() {
               items={content.gallery as unknown as Row[]}
               onChange={(v) => set("gallery", v as unknown as LandingContent["gallery"])}
               previewKey="url"
+              folder="gallery"
               addLabel={t("wc.add.gallery")}
               emptyLabel={t("wc.empty")}
               fields={[
-                { key: "url", label: t("wc.f.imageUrl"), full: true },
+                { key: "url", label: t("wc.f.imageUrl"), image: true, full: true },
                 { key: "caption", label: t("wc.f.caption") },
                 { key: "caption_bn", label: t("wc.f.captionBn") },
               ]}
@@ -248,6 +376,7 @@ function WebsitePage() {
             <ArrayEditor
               items={content.calendar as unknown as Row[]}
               onChange={(v) => set("calendar", v as unknown as LandingContent["calendar"])}
+              folder="calendar"
               addLabel={t("wc.add.calendar")}
               emptyLabel={t("wc.empty")}
               fields={[
@@ -262,6 +391,7 @@ function WebsitePage() {
             <ArrayEditor
               items={content.faqs as unknown as Row[]}
               onChange={(v) => set("faqs", v as unknown as LandingContent["faqs"])}
+              folder="faq"
               addLabel={t("wc.add.faq")}
               emptyLabel={t("wc.empty")}
               fields={[
