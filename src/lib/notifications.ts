@@ -4,8 +4,11 @@ import type { Tables } from "@/integrations/supabase/types";
 
 export type NotificationTemplate = Tables<"notification_templates">;
 export type NotificationLog = Tables<"notification_logs">;
+export type NotificationPreference = Tables<"notification_preferences">;
 
 export type TriggerKey = "fee_due" | "fee_paid" | "absent" | "result" | "notice";
+
+export type Channel = "sms" | "whatsapp";
 
 export const TRIGGER_KEYS: TriggerKey[] = [
   "fee_due",
