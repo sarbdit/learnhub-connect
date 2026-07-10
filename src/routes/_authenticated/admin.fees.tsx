@@ -77,8 +77,36 @@ function FeesPage() {
   );
 
   const totalCollected = sumBy(payments, (p) => p.paid_amount);
+
+  // Per-payment due, aggregated by student.
+  const dueRows = useMemo(() => {
+    const map = new Map<
+      string,
+      { student?: StudentRow; billed: number; discount: number; paid: number; due: number }
+    >();
+    for (const p of payments) {
+      const sid = p.student_id ?? "";
+      const billed = Number(p.amount) || 0;
+      const discount = Number(p.discount) || 0;
+      const paid = Number(p.paid_amount) || 0;
+      const entry =
+        map.get(sid) ?? { student: studentById.get(sid), billed: 0, discount: 0, paid: 0, due: 0 };
+      entry.billed += billed;
+      entry.discount += discount;
+      entry.paid += paid;
+      entry.due += Math.max(0, billed - discount - paid);
+      map.set(sid, entry);
+    }
+    return Array.from(map.values())
+      .filter((r) => r.due > 0.0001)
+      .sort((a, b) => b.due - a.due);
+  }, [payments, studentById]);
+
+  const totalDue = dueRows.reduce((acc, r) => acc + r.due, 0);
+
   const refreshPay = () => invalidate(adminKeys.feePayments);
   const refreshType = () => invalidate(adminKeys.feeTypes);
+
 
   const instName = localized(institution, "name") || t("app.name");
   const methodLabel = (m: string) =>
