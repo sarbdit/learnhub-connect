@@ -236,14 +236,36 @@ function MarksPage() {
       </div>
 
       {ready && (
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <span className="text-sm font-semibold text-muted-foreground">
-            {t("ex.fullMarks")}: {fullMarks} · {t("ex.pass")}: {passMarks}
-          </span>
-          <Button onClick={() => void handleSave()} disabled={busy}>
-            <Save className="h-4 w-4" /> {busy ? t("am.saving") : t("ex.saveMarks")}
-          </Button>
-        </div>
+        <>
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
+            <span className="text-sm font-semibold text-muted-foreground">
+              {t("ex.fullMarks")}: {fullMarks} · {t("ex.pass")}: {passMarks}
+            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button variant="outline" onClick={handleTemplate}>
+                <Download className="h-4 w-4" /> {t("ex.downloadTemplate")}
+              </Button>
+              <Button variant="outline" onClick={() => fileRef.current?.click()}>
+                <Upload className="h-4 w-4" /> {t("ex.importCsv")}
+              </Button>
+              <input
+                ref={fileRef}
+                type="file"
+                accept=".csv,text/csv"
+                className="hidden"
+                onChange={(ev) => {
+                  const f = ev.target.files?.[0];
+                  if (f) void handleImportFile(f);
+                  ev.target.value = "";
+                }}
+              />
+              <Button onClick={() => void handleSave()} disabled={busy}>
+                <Save className="h-4 w-4" /> {busy ? t("am.saving") : t("ex.saveMarks")}
+              </Button>
+            </div>
+          </div>
+          <p className="mb-4 text-xs text-muted-foreground">{t("ex.importHint")}</p>
+        </>
       )}
 
       <div className="rounded-2xl border border-border bg-card shadow-card">
