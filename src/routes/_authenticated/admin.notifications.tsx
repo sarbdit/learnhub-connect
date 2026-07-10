@@ -395,6 +395,14 @@ function NotificationsPage() {
 
         {/* SEND */}
         <TabsContent value="send" className="mt-4 space-y-4">
+          <div className="flex items-start gap-2 rounded-lg border border-primary/20 bg-primary/5 p-3 text-sm">
+            <Clock className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+            <div>
+              <p className="font-medium">{t("nt.autoTitle")}</p>
+              <p className="text-muted-foreground">{t("nt.autoDesc")}</p>
+            </div>
+          </div>
+
           <Card>
             <CardContent className="grid gap-4 pt-6 sm:grid-cols-2 lg:grid-cols-4">
               <div className="space-y-1.5">
