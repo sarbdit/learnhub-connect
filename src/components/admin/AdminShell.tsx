@@ -45,6 +45,8 @@ const NAV = [
   { to: "/admin/marks", key: "ex.marks", icon: ClipboardList, exact: false, perm: "attendance" },
   { to: "/admin/results", key: "ex.results", icon: Trophy, exact: false, perm: "attendance" },
   { to: "/admin/notices", key: "nm.title", icon: Bell, exact: false, perm: "attendance" },
+  { to: "/admin/notifications", key: "nt.title", icon: MessageSquare, exact: false, perm: "attendance" },
+
   { to: "/admin/fees", key: "fin.fees", icon: Wallet, exact: false, perm: "finance" },
   { to: "/admin/payroll", key: "fin.payroll", icon: BadgeDollarSign, exact: false, perm: "finance" },
   { to: "/admin/accounts", key: "fin.accounts", icon: Landmark, exact: false, perm: "finance" },
