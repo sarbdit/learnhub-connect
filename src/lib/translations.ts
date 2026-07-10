@@ -857,6 +857,12 @@ export const translations: Record<Lang, Dict> = {
     "fin.requiredTitle": "Title is required",
     "fin.requiredStudent": "Please select a student",
     "fin.requiredEmployee": "Please select an employee",
+    "fin.dueReport": "Due Report",
+    "fin.totalDue": "Total Due",
+    "fin.dueStudents": "Students with Due",
+    "fin.totalBilled": "Total Billed",
+    "fin.noDue": "No dues outstanding",
+    "fin.collectDue": "Collect Due",
 
     // exams & results
     "ex.title": "Exams",
