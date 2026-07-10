@@ -145,7 +145,7 @@ function WebsitePage() {
     const { error } = await supabase
       .from("institution_settings")
       .update({
-        landing_content: content as unknown as Record<string, unknown>,
+        landing_content: content as never,
         map_embed_url: mapUrl || null,
       })
       .eq("id", institution.id);
