@@ -260,7 +260,7 @@ function FeesPage() {
             <Button variant="outline" onClick={exportPayments} disabled={payments.length === 0}>
               <Download className="h-4 w-4" /> {t("fin.exportCsv")}
             </Button>
-            <Button onClick={() => { setEditPay(null); setPayDialog(true); }}>
+            <Button onClick={() => { setEditPay(null); setPrefillStudentId(null); setPayDialog(true); }}>
               <Plus className="h-4 w-4" /> {t("fin.collectFee")}
             </Button>
           </div>
