@@ -12,6 +12,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { TextField, SelectField, TextAreaField } from "@/components/admin/fields";
+import { PhotoUploadField } from "@/components/admin/PhotoUploadField";
+import { StudentDocuments } from "@/components/admin/StudentDocuments";
 
 interface Props {
   open: boolean;
