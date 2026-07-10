@@ -35,6 +35,7 @@ export const adminKeys = {
   examResults: ["admin", "exam_results"] as const,
   gradeScale: ["admin", "grade_scale"] as const,
   notices: ["admin", "notices"] as const,
+  admissions: ["admin", "admission_applications"] as const,
 };
 
 
