@@ -385,6 +385,27 @@ export const translations: Record<Lang, Dict> = {
     "fin.serial": "ক্রম",
     "fin.grandTotalDue": "সর্বমোট বকেয়া",
 
+    // uploads (photo & documents)
+    "up.photo": "ছবি",
+    "up.upload": "আপলোড",
+    "up.change": "পরিবর্তন",
+    "up.uploading": "আপলোড হচ্ছে...",
+    "up.uploaded": "আপলোড সম্পন্ন",
+    "up.remove": "মুছুন",
+    "up.removed": "মুছে ফেলা হয়েছে",
+    "up.failed": "আপলোড ব্যর্থ",
+    "up.tooLarge": "ফাইলের আকার অনেক বড়",
+    "up.documents": "ডকুমেন্ট",
+    "up.docType": "ডকুমেন্টের ধরন",
+    "up.docNid": "এনআইডি",
+    "up.docBirth": "জন্মসনদ",
+    "up.docMarksheet": "মার্কশিট",
+    "up.docOther": "অন্যান্য",
+    "up.uploadDoc": "ডকুমেন্ট আপলোড",
+    "up.noDocs": "কোনো ডকুমেন্ট নেই",
+    "up.saveFirst": "ছবি ও ডকুমেন্ট যুক্ত করতে আগে শিক্ষার্থী সংরক্ষণ করুন।",
+
+
     // exams & results
     "ex.title": "পরীক্ষা",
     "ex.desc": "পরীক্ষা তৈরি, নম্বর এন্ট্রি ও ফলাফল প্রকাশ করুন।",
