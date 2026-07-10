@@ -88,15 +88,20 @@ export function SelectField({
   placeholder?: string;
   className?: string;
 }) {
+  // Radix <Select.Item> forbids an empty-string value, so map "" to a sentinel.
+  const EMPTY = "__empty__";
   return (
     <Field label={label} className={className}>
-      <Select value={value || undefined} onValueChange={onChange}>
+      <Select
+        value={value ? value : undefined}
+        onValueChange={(v) => onChange(v === EMPTY ? "" : v)}
+      >
         <SelectTrigger>
           <SelectValue placeholder={placeholder} />
         </SelectTrigger>
         <SelectContent>
           {options.map((o) => (
-            <SelectItem key={o.value} value={o.value}>
+            <SelectItem key={o.value || EMPTY} value={o.value === "" ? EMPTY : o.value}>
               {o.label}
             </SelectItem>
           ))}

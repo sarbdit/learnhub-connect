@@ -15,6 +15,7 @@ import {
   useExamResults,
   useInvalidateAdmin,
   adminKeys,
+  type ExamResultRow,
 } from "@/lib/admin-data";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -34,6 +35,9 @@ export const Route = createFileRoute("/_authenticated/admin/marks")({
 
 type Entry = { marks: string; absent: boolean };
 
+// Stable empty array so the results effect does not loop when no exam is selected.
+const EMPTY_RESULTS: ExamResultRow[] = [];
+
 function MarksPage() {
   const { t, lang } = useApp();
   const { user } = useAuth();
@@ -51,7 +55,8 @@ function MarksPage() {
   const [entries, setEntries] = useState<Record<string, Entry>>({});
   const [busy, setBusy] = useState(false);
 
-  const { data: results = [] } = useExamResults(examId);
+  const { data: resultsData } = useExamResults(examId);
+  const results = resultsData ?? EMPTY_RESULTS;
 
   const subject = subjects.find((s) => s.id === subjectId);
   const fullMarks = subject?.full_marks ?? 100;
