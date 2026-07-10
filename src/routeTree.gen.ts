@@ -24,6 +24,7 @@ import { Route as AuthenticatedAdminSettingsRouteImport } from './routes/_authen
 import { Route as AuthenticatedAdminResultsRouteImport } from './routes/_authenticated/admin.results'
 import { Route as AuthenticatedAdminReportsRouteImport } from './routes/_authenticated/admin.reports'
 import { Route as AuthenticatedAdminPayrollRouteImport } from './routes/_authenticated/admin.payroll'
+import { Route as AuthenticatedAdminNotificationsRouteImport } from './routes/_authenticated/admin.notifications'
 import { Route as AuthenticatedAdminNoticesRouteImport } from './routes/_authenticated/admin.notices'
 import { Route as AuthenticatedAdminMarksRouteImport } from './routes/_authenticated/admin.marks'
 import { Route as AuthenticatedAdminIdcardsRouteImport } from './routes/_authenticated/admin.idcards'
@@ -113,6 +114,12 @@ const AuthenticatedAdminPayrollRoute =
     path: '/payroll',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminNotificationsRoute =
+  AuthenticatedAdminNotificationsRouteImport.update({
+    id: '/notifications',
+    path: '/notifications',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminNoticesRoute =
   AuthenticatedAdminNoticesRouteImport.update({
     id: '/notices',
@@ -174,6 +181,7 @@ export interface FileRoutesByFullPath {
   '/admin/idcards': typeof AuthenticatedAdminIdcardsRoute
   '/admin/marks': typeof AuthenticatedAdminMarksRoute
   '/admin/notices': typeof AuthenticatedAdminNoticesRoute
+  '/admin/notifications': typeof AuthenticatedAdminNotificationsRoute
   '/admin/payroll': typeof AuthenticatedAdminPayrollRoute
   '/admin/reports': typeof AuthenticatedAdminReportsRoute
   '/admin/results': typeof AuthenticatedAdminResultsRoute
@@ -197,6 +205,7 @@ export interface FileRoutesByTo {
   '/admin/idcards': typeof AuthenticatedAdminIdcardsRoute
   '/admin/marks': typeof AuthenticatedAdminMarksRoute
   '/admin/notices': typeof AuthenticatedAdminNoticesRoute
+  '/admin/notifications': typeof AuthenticatedAdminNotificationsRoute
   '/admin/payroll': typeof AuthenticatedAdminPayrollRoute
   '/admin/reports': typeof AuthenticatedAdminReportsRoute
   '/admin/results': typeof AuthenticatedAdminResultsRoute
@@ -223,6 +232,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/idcards': typeof AuthenticatedAdminIdcardsRoute
   '/_authenticated/admin/marks': typeof AuthenticatedAdminMarksRoute
   '/_authenticated/admin/notices': typeof AuthenticatedAdminNoticesRoute
+  '/_authenticated/admin/notifications': typeof AuthenticatedAdminNotificationsRoute
   '/_authenticated/admin/payroll': typeof AuthenticatedAdminPayrollRoute
   '/_authenticated/admin/reports': typeof AuthenticatedAdminReportsRoute
   '/_authenticated/admin/results': typeof AuthenticatedAdminResultsRoute
@@ -249,6 +259,7 @@ export interface FileRouteTypes {
     | '/admin/idcards'
     | '/admin/marks'
     | '/admin/notices'
+    | '/admin/notifications'
     | '/admin/payroll'
     | '/admin/reports'
     | '/admin/results'
@@ -272,6 +283,7 @@ export interface FileRouteTypes {
     | '/admin/idcards'
     | '/admin/marks'
     | '/admin/notices'
+    | '/admin/notifications'
     | '/admin/payroll'
     | '/admin/reports'
     | '/admin/results'
@@ -297,6 +309,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/idcards'
     | '/_authenticated/admin/marks'
     | '/_authenticated/admin/notices'
+    | '/_authenticated/admin/notifications'
     | '/_authenticated/admin/payroll'
     | '/_authenticated/admin/reports'
     | '/_authenticated/admin/results'
@@ -420,6 +433,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminPayrollRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/notifications': {
+      id: '/_authenticated/admin/notifications'
+      path: '/notifications'
+      fullPath: '/admin/notifications'
+      preLoaderRoute: typeof AuthenticatedAdminNotificationsRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/notices': {
       id: '/_authenticated/admin/notices'
       path: '/notices'
@@ -488,6 +508,7 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminIdcardsRoute: typeof AuthenticatedAdminIdcardsRoute
   AuthenticatedAdminMarksRoute: typeof AuthenticatedAdminMarksRoute
   AuthenticatedAdminNoticesRoute: typeof AuthenticatedAdminNoticesRoute
+  AuthenticatedAdminNotificationsRoute: typeof AuthenticatedAdminNotificationsRoute
   AuthenticatedAdminPayrollRoute: typeof AuthenticatedAdminPayrollRoute
   AuthenticatedAdminReportsRoute: typeof AuthenticatedAdminReportsRoute
   AuthenticatedAdminResultsRoute: typeof AuthenticatedAdminResultsRoute
@@ -507,6 +528,7 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminIdcardsRoute: AuthenticatedAdminIdcardsRoute,
   AuthenticatedAdminMarksRoute: AuthenticatedAdminMarksRoute,
   AuthenticatedAdminNoticesRoute: AuthenticatedAdminNoticesRoute,
+  AuthenticatedAdminNotificationsRoute: AuthenticatedAdminNotificationsRoute,
   AuthenticatedAdminPayrollRoute: AuthenticatedAdminPayrollRoute,
   AuthenticatedAdminReportsRoute: AuthenticatedAdminReportsRoute,
   AuthenticatedAdminResultsRoute: AuthenticatedAdminResultsRoute,
