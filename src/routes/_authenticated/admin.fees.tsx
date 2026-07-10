@@ -313,6 +313,55 @@ function FeesPage() {
           </div>
         </TabsContent>
 
+        <TabsContent value="due">
+          <div className="mb-4 flex flex-wrap justify-end gap-2">
+            <Button variant="outline" onClick={exportDue} disabled={dueRows.length === 0}>
+              <Download className="h-4 w-4" /> {t("fin.exportCsv")}
+            </Button>
+          </div>
+          <div className="overflow-x-auto rounded-2xl border border-border bg-card shadow-card">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t("fin.student")}</TableHead>
+                  <TableHead>{t("am.class")}</TableHead>
+                  <TableHead>{t("fin.totalBilled")}</TableHead>
+                  <TableHead>{t("fin.paidAmount")}</TableHead>
+                  <TableHead>{t("fin.due")}</TableHead>
+                  <TableHead className="text-right">{t("am.actions")}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {isLoading ? (
+                  <TableRow><TableCell colSpan={6} className="py-10 text-center text-muted-foreground">{t("common.loading")}</TableCell></TableRow>
+                ) : dueRows.length === 0 ? (
+                  <TableRow><TableCell colSpan={6} className="py-10 text-center text-muted-foreground">{t("fin.noDue")}</TableCell></TableRow>
+                ) : (
+                  dueRows.map((r) => (
+                    <TableRow key={r.student?.id ?? Math.random()}>
+                      <TableCell className="font-semibold text-foreground">
+                        {studentName(r.student)}
+                        {r.student?.student_code ? <span className="ml-1 font-mono text-xs text-muted-foreground">({r.student.student_code})</span> : null}
+                      </TableCell>
+                      <TableCell>{classMap[r.student?.class_id ?? ""] || "—"}</TableCell>
+                      <TableCell>{formatMoney(r.billed - r.discount)}</TableCell>
+                      <TableCell className="font-semibold">{formatMoney(r.paid)}</TableCell>
+                      <TableCell className="font-bold text-destructive">{formatMoney(r.due)}</TableCell>
+                      <TableCell className="text-right">
+                        <Button variant="outline" size="sm" onClick={() => collectDueFor(r.student)}>
+                          <Plus className="h-4 w-4" /> {t("fin.collectDue")}
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          </div>
+        </TabsContent>
+
+
+
         <TabsContent value="types">
           <div className="mb-4 flex justify-end">
             <Button onClick={() => { setEditType(null); setTypeDialog(true); }}>
