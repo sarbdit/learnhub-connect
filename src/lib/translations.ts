@@ -363,6 +363,11 @@ export const translations: Record<Lang, Dict> = {
     "fin.totalBilled": "মোট ধার্য",
     "fin.noDue": "কোনো বকেয়া নেই",
     "fin.collectDue": "বকেয়া সংগ্রহ",
+    "fin.printReport": "রিপোর্ট প্রিন্ট / PDF",
+    "fin.roll": "রোল",
+    "fin.guardianPhone": "অভিভাবকের ফোন",
+    "fin.serial": "ক্রম",
+    "fin.grandTotalDue": "সর্বমোট বকেয়া",
 
     // exams & results
     "ex.title": "পরীক্ষা",
