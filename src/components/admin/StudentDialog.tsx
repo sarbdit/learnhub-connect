@@ -95,6 +95,7 @@ export function StudentDialog({ open, onOpenChange, student, classes, sections, 
         guardian_phone: student.guardian_phone ?? "",
         guardian_relation: student.guardian_relation ?? "",
         status: student.status ?? "active",
+        photo_url: student.photo_url ?? "",
       });
     } else {
       setForm(empty());
