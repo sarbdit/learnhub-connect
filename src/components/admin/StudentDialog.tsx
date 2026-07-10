@@ -163,6 +163,13 @@ export function StudentDialog({ open, onOpenChange, student, classes, sections, 
           <DialogTitle>{student ? t("am.editStudent") : t("am.addStudent")}</DialogTitle>
         </DialogHeader>
         <div className="grid gap-3 sm:grid-cols-2">
+          <PhotoUploadField
+            label={t("up.photo")}
+            value={form.photo_url}
+            folder={`students/${student?.id ?? "new"}`}
+            onChange={(v) => set("photo_url", v)}
+            className="sm:col-span-2"
+          />
           <TextField label={t("am.name")} value={form.full_name} onChange={(v) => set("full_name", v)} />
           <TextField label={t("am.nameBn")} value={form.full_name_bn} onChange={(v) => set("full_name_bn", v)} />
           <TextField label={t("am.studentCode")} value={form.student_code} onChange={(v) => set("student_code", v)} />
