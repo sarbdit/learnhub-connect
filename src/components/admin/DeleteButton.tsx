@@ -30,7 +30,8 @@ type TableName =
   | "exams"
   | "exam_results"
   | "grade_scale"
-  | "notices";
+  | "notices"
+  | "admission_applications";
 
 export function DeleteButton({
   table,

@@ -22,6 +22,8 @@ interface Props {
   classes: ClassRow[];
   sections: SectionRow[];
   onSaved: () => void;
+  /** Prefill values for a brand-new student (e.g. converting an admission). */
+  initial?: Partial<FormState>;
 }
 
 type FormState = {
@@ -68,7 +70,7 @@ const empty = (): FormState => ({
   photo_url: "",
 });
 
-export function StudentDialog({ open, onOpenChange, student, classes, sections, onSaved }: Props) {
+export function StudentDialog({ open, onOpenChange, student, classes, sections, onSaved, initial }: Props) {
   const { t, lang } = useApp();
   const [form, setForm] = useState<FormState>(empty());
   const [busy, setBusy] = useState(false);
@@ -98,9 +100,9 @@ export function StudentDialog({ open, onOpenChange, student, classes, sections, 
         photo_url: student.photo_url ?? "",
       });
     } else {
-      setForm(empty());
+      setForm({ ...empty(), ...initial });
     }
-  }, [open, student]);
+  }, [open, student, initial]);
 
   const set = (k: keyof FormState, v: string) => setForm((p) => ({ ...p, [k]: v }));
 

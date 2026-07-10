@@ -39,6 +39,7 @@ type Perm = "manage" | "finance" | "attendance" | "always";
 const NAV = [
   { to: "/admin", key: "am.overview", icon: LayoutDashboard, exact: true, perm: "always" },
   { to: "/admin/students", key: "am.students", icon: Users, exact: false, perm: "manage" },
+  { to: "/admin/admissions", key: "adm.title", icon: ClipboardList, exact: false, perm: "manage" },
   { to: "/admin/teachers", key: "am.teachers", icon: UserCog, exact: false, perm: "manage" },
   { to: "/admin/staff", key: "am.staff", icon: Briefcase, exact: false, perm: "manage" },
   { to: "/admin/academics", key: "am.academics", icon: Library, exact: false, perm: "manage" },

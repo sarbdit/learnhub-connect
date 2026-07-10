@@ -17,6 +17,7 @@ export type ExamRow = Tables<"exams">;
 export type ExamResultRow = Tables<"exam_results">;
 export type GradeScaleRow = Tables<"grade_scale">;
 export type NoticeRow = Tables<"notices">;
+export type AdmissionRow = Tables<"admission_applications">;
 
 export const adminKeys = {
   classes: ["admin", "classes"] as const,
@@ -34,6 +35,7 @@ export const adminKeys = {
   examResults: ["admin", "exam_results"] as const,
   gradeScale: ["admin", "grade_scale"] as const,
   notices: ["admin", "notices"] as const,
+  admissions: ["admin", "admission_applications"] as const,
 };
 
 
@@ -250,6 +252,20 @@ export function useNotices() {
         .order("publish_date", { ascending: false });
       if (error) throw error;
       return data as NoticeRow[];
+    },
+  });
+}
+
+export function useAdmissions() {
+  return useQuery({
+    queryKey: adminKeys.admissions,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("admission_applications")
+        .select("*")
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data as AdmissionRow[];
     },
   });
 }
