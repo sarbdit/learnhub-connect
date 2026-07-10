@@ -223,9 +223,11 @@ function FeesPage() {
 
   const collectDueFor = (s?: StudentRow) => {
     if (!s) return;
-    setEditPay({ student_id: s.id, status: "due" } as FeePaymentRow);
+    setEditPay(null);
+    setPrefillStudentId(s.id);
     setPayDialog(true);
   };
+
 
   return (
     <div>
