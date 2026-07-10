@@ -140,9 +140,7 @@ function MarksPage() {
       const id = (code && byCode.get(code)) || (roll && byRoll.get(roll)) || null;
       if (!id) continue;
       const absentRaw = (row["absent"] ?? "").toLowerCase().trim();
-      const absent = ["1", "true", "yes", "y", "present"].includes(absentRaw) && absentRaw !== "present"
-        ? true
-        : ["1", "true", "yes", "y"].includes(absentRaw);
+      const absent = ["1", "true", "yes", "y"].includes(absentRaw);
       next[id] = {
         marks: absent ? "" : (row["marks"] ?? "").trim(),
         absent,
