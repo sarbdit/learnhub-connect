@@ -199,12 +199,41 @@ function FeesPage() {
     );
   };
 
+  const exportDue = () => {
+    if (dueRows.length === 0) {
+      toast.error(t("fin.noDue"));
+      return;
+    }
+    downloadCsv(
+      `due-report-${new Date().toISOString().slice(0, 10)}`,
+      dueRows,
+      [
+        { header: "Student", pick: (r) => studentName(r.student) },
+        { header: "Code", pick: (r) => r.student?.student_code ?? "" },
+        { header: "Class", pick: (r) => classMap[r.student?.class_id ?? ""] ?? "" },
+        { header: "Roll", pick: (r) => r.student?.roll ?? "" },
+        { header: "Guardian Phone", pick: (r) => r.student?.guardian_phone ?? "" },
+        { header: "Billed", pick: (r) => r.billed },
+        { header: "Discount", pick: (r) => r.discount },
+        { header: "Paid", pick: (r) => r.paid },
+        { header: "Due", pick: (r) => r.due },
+      ],
+    );
+  };
+
+  const collectDueFor = (s?: StudentRow) => {
+    if (!s) return;
+    setEditPay({ student_id: s.id, status: "due" } as FeePaymentRow);
+    setPayDialog(true);
+  };
+
   return (
     <div>
       <PageHeader title={t("fin.fees")} description={t("fin.feesDesc")} />
 
-      <div className="mb-6 grid gap-4 sm:grid-cols-3">
+      <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label={t("fin.totalCollected")} value={formatMoney(totalCollected)} tone="text-success" />
+        <StatCard label={t("fin.totalDue")} value={formatMoney(totalDue)} tone="text-destructive" />
         <StatCard label={t("fin.collections")} value={String(payments.length)} />
         <StatCard label={t("fin.feeTypes")} value={String(feeTypes.length)} />
       </div>
@@ -214,10 +243,14 @@ function FeesPage() {
           <TabsTrigger value="collections">
             <Receipt className="h-4 w-4" /> {t("fin.collections")}
           </TabsTrigger>
+          <TabsTrigger value="due">
+            <AlertCircle className="h-4 w-4" /> {t("fin.dueReport")}
+          </TabsTrigger>
           <TabsTrigger value="types">
             <Wallet className="h-4 w-4" /> {t("fin.feeTypes")}
           </TabsTrigger>
         </TabsList>
+
 
         <TabsContent value="collections">
           <div className="mb-4 flex flex-wrap justify-end gap-2">
