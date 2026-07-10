@@ -43,6 +43,7 @@ type FormState = {
   guardian_phone: string;
   guardian_relation: string;
   status: string;
+  photo_url: string;
 };
 
 const empty = (): FormState => ({
