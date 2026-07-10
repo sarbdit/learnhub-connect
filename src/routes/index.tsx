@@ -25,6 +25,12 @@ import { Footer } from "@/components/Footer";
 import { FloatingWhatsApp } from "@/components/landing/FloatingWhatsapp";
 import { AdmissionDialog } from "@/components/AdmissionForm";
 import { NoticesSection } from "@/components/landing/NoticesSection";
+import { TeachersSection } from "@/components/landing/TeachersSection";
+import { SuccessSection } from "@/components/landing/SuccessSection";
+import { GallerySection } from "@/components/landing/GallerySection";
+import { CalendarSection } from "@/components/landing/CalendarSection";
+import { MapSection } from "@/components/landing/MapSection";
+import { FaqSection } from "@/components/landing/FaqSection";
 import { Section, SectionHeading } from "@/components/landing/Section";
 
 export const Route = createFileRoute("/")({
