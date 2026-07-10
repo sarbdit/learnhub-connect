@@ -54,6 +54,7 @@ const NAV = [
   { to: "/admin/payroll", key: "fin.payroll", icon: BadgeDollarSign, exact: false, perm: "finance" },
   { to: "/admin/accounts", key: "fin.accounts", icon: Landmark, exact: false, perm: "finance" },
   { to: "/admin/reports", key: "rp.title", icon: FileDown, exact: false, perm: "manage" },
+  { to: "/admin/documents", key: "doc.nav", icon: Printer, exact: false, perm: "manage" },
   { to: "/admin/website", key: "wc.title", icon: Globe, exact: false, perm: "manage" },
   { to: "/admin/settings", key: "st.title", icon: Settings, exact: false, perm: "manage" },
 ] as const satisfies readonly {
