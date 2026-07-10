@@ -15,6 +15,7 @@ import {
   useExamResults,
   useInvalidateAdmin,
   adminKeys,
+  type ExamResultRow,
 } from "@/lib/admin-data";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
