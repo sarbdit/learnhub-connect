@@ -22,6 +22,8 @@ interface Props {
   classes: ClassRow[];
   sections: SectionRow[];
   onSaved: () => void;
+  /** Prefill values for a brand-new student (e.g. converting an admission). */
+  initial?: Partial<FormState>;
 }
 
 type FormState = {
