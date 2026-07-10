@@ -30,6 +30,7 @@ export const TEMPLATE_PLACEHOLDERS: Record<TriggerKey, string[]> = {
 export const notificationKeys = {
   templates: ["admin", "notification_templates"] as const,
   logs: ["admin", "notification_logs"] as const,
+  preferences: ["admin", "notification_preferences"] as const,
 };
 
 export function useNotificationTemplates() {
