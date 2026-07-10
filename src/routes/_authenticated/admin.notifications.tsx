@@ -387,9 +387,11 @@ function NotificationsPage() {
       <Tabs defaultValue="send">
         <TabsList>
           <TabsTrigger value="send">{t("nt.tabSend")}</TabsTrigger>
+          <TabsTrigger value="preferences">{t("nt.tabPrefs")}</TabsTrigger>
           <TabsTrigger value="templates">{t("nt.tabTemplates")}</TabsTrigger>
           <TabsTrigger value="log">{t("nt.tabLog")}</TabsTrigger>
         </TabsList>
+
 
         {/* SEND */}
         <TabsContent value="send" className="mt-4 space-y-4">
