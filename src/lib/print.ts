@@ -55,8 +55,36 @@ const PRINT_CSS = `
   @media print { @page { margin: 12mm; } .card { break-inside: avoid; } }
 `;
 
+export interface PrintOptions {
+  /** Extra CSS appended after the base stylesheet (document-specific styles). */
+  extraCss?: string;
+  /** Page format. "thermal" targets 80mm roll printers. */
+  page?: "a4" | "thermal";
+}
+
+const THERMAL_CSS = `
+  @page { size: 80mm auto; margin: 4mm; }
+  body { padding: 6px; }
+  .doc { max-width: 72mm; }
+  .card { border: none; border-radius: 0; padding: 0; margin: 0; }
+  .head { gap: 8px; border-bottom: 1px dashed #000; padding-bottom: 8px; margin-bottom: 8px; flex-direction: column; text-align: center; align-items: center; }
+  .head .logo, .head .logo-fallback { width: 40px; height: 40px; }
+  .head h1 { font-size: 15px; color: #000; }
+  .head p { font-size: 10px; }
+  .doc-title { font-size: 12px; margin: 4px 0 8px; color: #000; }
+  .meta { flex-direction: column; gap: 2px; font-size: 11px; margin-bottom: 6px; }
+  table { font-size: 11px; }
+  th, td { border: none; border-bottom: 1px dashed #94a3b8; padding: 3px 2px; }
+  th { background: none; color: #000; border-bottom: 1px solid #000; }
+  .totals { font-size: 11px; }
+  .totals .grand { font-size: 13px; color: #000; }
+  .sign { margin-top: 20px; font-size: 10px; }
+  .sign .line { width: 90px; }
+  .foot { font-size: 9px; }
+`;
+
 /** Render HTML into a hidden iframe and open the print dialog. */
-export function printHtml(title: string, bodyHtml: string) {
+export function printHtml(title: string, bodyHtml: string, opts: PrintOptions = {}) {
   const iframe = document.createElement("iframe");
   iframe.setAttribute("aria-hidden", "true");
   iframe.style.position = "fixed";
@@ -74,9 +102,12 @@ export function printHtml(title: string, bodyHtml: string) {
     return;
   }
 
+  const pageCss = opts.page === "thermal" ? THERMAL_CSS : "";
+  const extra = `${pageCss}${opts.extraCss ?? ""}`;
+
   doc.open();
   doc.write(
-    `<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>${PRINT_CSS}</style></head><body><div class="doc">${bodyHtml}</div></body></html>`,
+    `<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>${PRINT_CSS}${extra}</style></head><body><div class="doc">${bodyHtml}</div></body></html>`,
   );
   doc.close();
 
