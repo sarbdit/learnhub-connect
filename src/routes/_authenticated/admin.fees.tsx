@@ -385,7 +385,7 @@ function FeesPage() {
         </TabsContent>
 
         <TabsContent value="due">
-          <div class="mb-4 flex flex-wrap justify-end gap-2">
+          <div className="mb-4 flex flex-wrap justify-end gap-2">
             <Button variant="outline" onClick={printDueReport} disabled={dueRows.length === 0}>
               <Printer className="h-4 w-4" /> {t("fin.printReport")}
             </Button>
