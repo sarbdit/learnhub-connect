@@ -33,6 +33,110 @@ export const Route = createFileRoute("/_authenticated/admin/website")({
 
 type Row = Record<string, string>;
 
+type FieldDef = {
+  key: string;
+  label: string;
+  area?: boolean;
+  full?: boolean;
+  image?: boolean;
+};
+
+function ImageField({
+  label,
+  value,
+  folder,
+  onChange,
+  className,
+}: {
+  label: string;
+  value: string;
+  folder: string;
+  onChange: (v: string) => void;
+  className?: string;
+}) {
+  const { t } = useApp();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+
+  const handleFile = async (file: File | undefined) => {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      toast.error(t("wc.img.invalid"));
+      return;
+    }
+    setBusy(true);
+    try {
+      const { url } = await uploadWebsiteImage(folder, file);
+      onChange(url);
+      toast.success(t("wc.img.uploaded"));
+    } catch (err) {
+      toast.error(t("st.error"), {
+        description: err instanceof Error ? err.message : String(err),
+      });
+    } finally {
+      setBusy(false);
+      if (inputRef.current) inputRef.current.value = "";
+    }
+  };
+
+  return (
+    <div className={className}>
+      <label className="mb-1.5 block text-sm font-medium text-foreground">{label}</label>
+      <div className="flex items-start gap-3">
+        <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-lg border border-border bg-muted">
+          {value ? (
+            <>
+              <img src={value} alt="" className="h-full w-full object-cover" />
+              <button
+                type="button"
+                onClick={() => onChange("")}
+                className="absolute right-0.5 top-0.5 grid h-5 w-5 place-items-center rounded-full bg-background/90 text-destructive shadow-sm"
+                aria-label={t("wc.img.remove")}
+              >
+                <X className="h-3 w-3" />
+              </button>
+            </>
+          ) : (
+            <span className="grid h-full w-full place-items-center text-muted-foreground">
+              <ImageIcon className="h-6 w-6" />
+            </span>
+          )}
+        </div>
+        <div className="flex-1 space-y-2">
+          <input
+            ref={inputRef}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={(e) => void handleFile(e.target.files?.[0])}
+          />
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={busy}
+            onClick={() => inputRef.current?.click()}
+          >
+            {busy ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Upload className="h-4 w-4" />
+            )}
+            {busy ? t("wc.img.uploading") : t("wc.img.upload")}
+          </Button>
+          <input
+            type="url"
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            placeholder={t("wc.img.urlPlaceholder")}
+            className="w-full rounded-lg border border-input bg-background px-3 py-1.5 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function ArrayEditor({
   items,
   onChange,
@@ -40,13 +144,15 @@ function ArrayEditor({
   addLabel,
   emptyLabel,
   previewKey,
+  folder,
 }: {
   items: Row[];
   onChange: (next: Row[]) => void;
-  fields: { key: string; label: string; area?: boolean; full?: boolean }[];
+  fields: FieldDef[];
   addLabel: string;
   emptyLabel: string;
   previewKey?: string;
+  folder: string;
 }) {
   const setItem = (idx: number, key: string, value: string) =>
     onChange(items.map((it, i) => (i === idx ? { ...it, [key]: value } : it)));
