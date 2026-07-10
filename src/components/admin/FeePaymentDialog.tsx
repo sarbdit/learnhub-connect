@@ -75,9 +75,9 @@ export function FeePaymentDialog({ open, onOpenChange, payment, prefillStudentId
             status: payment.status ?? "paid",
             note: payment.note ?? "",
           }
-        : empty(),
+        : { ...empty(), student_id: prefillStudentId ?? "", status: "due" },
     );
-  }, [open, payment]);
+  }, [open, payment, prefillStudentId]);
 
   const set = (k: keyof FormState, v: string) => setForm((p) => ({ ...p, [k]: v }));
 
