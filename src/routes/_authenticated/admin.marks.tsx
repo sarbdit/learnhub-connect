@@ -92,6 +92,73 @@ function MarksPage() {
 
   const ready = examId && classId && subjectId && roster.length > 0;
 
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  const studentName = (s: (typeof roster)[number]) =>
+    (lang === "bn" ? s.full_name_bn : s.full_name) || s.full_name;
+
+  const handleTemplate = () => {
+    if (!ready) return;
+    const examName = exams.find((e) => e.id === examId);
+    const subjName = subject ? (lang === "bn" ? subject.name_bn : subject.name) || subject.name : "";
+    downloadCsv(
+      `marks-template-${subjName || "subject"}.csv`,
+      roster,
+      [
+        { header: "student_code", pick: (s) => s.student_code ?? "" },
+        { header: "roll", pick: (s) => s.roll ?? "" },
+        { header: "name", pick: (s) => studentName(s) },
+        { header: "marks", pick: (s) => entries[s.id]?.absent ? "" : entries[s.id]?.marks ?? "" },
+        { header: "absent", pick: (s) => (entries[s.id]?.absent ? "1" : "") },
+      ],
+    );
+    void examName;
+  };
+
+  const handleImportFile = async (file: File) => {
+    let rows: Record<string, string>[];
+    try {
+      rows = parseCsv(await file.text());
+    } catch {
+      toast.error(t("ex.importInvalid"));
+      return;
+    }
+    if (rows.length === 0 || (!("marks" in rows[0]) && !("absent" in rows[0]))) {
+      toast.error(t("ex.importInvalid"));
+      return;
+    }
+
+    // Build lookup maps for matching by student code or roll.
+    const byCode = new Map(roster.filter((s) => s.student_code).map((s) => [String(s.student_code).toLowerCase(), s.id]));
+    const byRoll = new Map(roster.filter((s) => s.roll != null).map((s) => [String(s.roll).toLowerCase(), s.id]));
+
+    const next: Record<string, Entry> = { ...entries };
+    let matched = 0;
+    for (const row of rows) {
+      const code = (row["student_code"] ?? "").toLowerCase();
+      const roll = (row["roll"] ?? "").toLowerCase();
+      const id = (code && byCode.get(code)) || (roll && byRoll.get(roll)) || null;
+      if (!id) continue;
+      const absentRaw = (row["absent"] ?? "").toLowerCase().trim();
+      const absent = ["1", "true", "yes", "y", "present"].includes(absentRaw) && absentRaw !== "present"
+        ? true
+        : ["1", "true", "yes", "y"].includes(absentRaw);
+      next[id] = {
+        marks: absent ? "" : (row["marks"] ?? "").trim(),
+        absent,
+      };
+      matched++;
+    }
+
+    if (matched === 0) {
+      toast.error(t("ex.importNoMatch"));
+      return;
+    }
+    setEntries(next);
+    toast.success(`${matched} ${t("ex.importLoaded")}`, { description: t("ex.importReview") });
+  };
+
+
   const handleSave = async () => {
     if (!ready) return;
     setBusy(true);
