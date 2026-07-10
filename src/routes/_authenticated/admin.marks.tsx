@@ -34,6 +34,9 @@ export const Route = createFileRoute("/_authenticated/admin/marks")({
 
 type Entry = { marks: string; absent: boolean };
 
+// Stable empty array so the results effect does not loop when no exam is selected.
+const EMPTY_RESULTS: ExamResultRow[] = [];
+
 function MarksPage() {
   const { t, lang } = useApp();
   const { user } = useAuth();
