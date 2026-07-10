@@ -468,11 +468,14 @@ function NotificationsPage() {
             <Badge variant="secondary">
               {t("nt.recipients")}: {withPhone.length} / {recipients.length}
             </Badge>
+            <Badge variant="outline">
+              {t("nt.smsAllowed")}: {smsEligible.length}
+            </Badge>
             <div className="flex-1" />
             <Button
               variant="outline"
               size="sm"
-              onClick={() => setSelected(new Set(withPhone.map((r) => r.id)))}
+              onClick={() => setSelected(new Set(smsEligible.map((r) => r.id)))}
             >
               {t("nt.selectAll")}
             </Button>
