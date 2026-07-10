@@ -12,6 +12,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { TextField, SelectField, TextAreaField } from "@/components/admin/fields";
+import { PhotoUploadField } from "@/components/admin/PhotoUploadField";
 
 type Kind = "teacher" | "staff";
 type Row = TeacherRow | StaffRow;
@@ -38,6 +39,7 @@ type FormState = {
   address: string;
   join_date: string;
   status: string;
+  photo_url: string;
 };
 
 const empty = (): FormState => ({
@@ -54,6 +56,7 @@ const empty = (): FormState => ({
   address: "",
   join_date: new Date().toISOString().slice(0, 10),
   status: "active",
+  photo_url: "",
 });
 
 export function EmployeeDialog({ kind, open, onOpenChange, record, onSaved }: Props) {
@@ -80,6 +83,7 @@ export function EmployeeDialog({ kind, open, onOpenChange, record, onSaved }: Pr
         address: r.address ?? "",
         join_date: r.join_date ?? new Date().toISOString().slice(0, 10),
         status: r.status ?? "active",
+        photo_url: r.photo_url ?? "",
       });
     } else {
       setForm(empty());
@@ -106,6 +110,7 @@ export function EmployeeDialog({ kind, open, onOpenChange, record, onSaved }: Pr
       address: form.address || null,
       join_date: form.join_date || new Date().toISOString().slice(0, 10),
       status: form.status,
+      photo_url: form.photo_url || null,
     };
     const payload = isTeacher
       ? { ...base, qualification: form.qualification || null, blood_group: form.blood_group || null }
@@ -140,6 +145,13 @@ export function EmployeeDialog({ kind, open, onOpenChange, record, onSaved }: Pr
           <DialogTitle>{title}</DialogTitle>
         </DialogHeader>
         <div className="grid gap-3 sm:grid-cols-2">
+          <PhotoUploadField
+            label={t("up.photo")}
+            value={form.photo_url}
+            folder={`${kind}s/${record?.id ?? "new"}`}
+            onChange={(v) => set("photo_url", v)}
+            className="sm:col-span-2"
+          />
           <TextField label={t("am.name")} value={form.full_name} onChange={(v) => set("full_name", v)} />
           <TextField label={t("am.nameBn")} value={form.full_name_bn} onChange={(v) => set("full_name_bn", v)} />
           <TextField label={t("am.employeeCode")} value={form.employee_code} onChange={(v) => set("employee_code", v)} />

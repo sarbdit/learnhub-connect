@@ -12,6 +12,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { TextField, SelectField, TextAreaField } from "@/components/admin/fields";
+import { PhotoUploadField } from "@/components/admin/PhotoUploadField";
+import { StudentDocuments } from "@/components/admin/StudentDocuments";
 
 interface Props {
   open: boolean;
@@ -41,6 +43,7 @@ type FormState = {
   guardian_phone: string;
   guardian_relation: string;
   status: string;
+  photo_url: string;
 };
 
 const empty = (): FormState => ({
@@ -62,6 +65,7 @@ const empty = (): FormState => ({
   guardian_phone: "",
   guardian_relation: "",
   status: "active",
+  photo_url: "",
 });
 
 export function StudentDialog({ open, onOpenChange, student, classes, sections, onSaved }: Props) {
@@ -91,6 +95,7 @@ export function StudentDialog({ open, onOpenChange, student, classes, sections, 
         guardian_phone: student.guardian_phone ?? "",
         guardian_relation: student.guardian_relation ?? "",
         status: student.status ?? "active",
+        photo_url: student.photo_url ?? "",
       });
     } else {
       setForm(empty());
@@ -136,6 +141,7 @@ export function StudentDialog({ open, onOpenChange, student, classes, sections, 
       guardian_phone: form.guardian_phone || null,
       guardian_relation: form.guardian_relation || null,
       status: form.status,
+      photo_url: form.photo_url || null,
     };
     const { error } = student
       ? await supabase.from("students").update(payload).eq("id", student.id)
@@ -157,6 +163,13 @@ export function StudentDialog({ open, onOpenChange, student, classes, sections, 
           <DialogTitle>{student ? t("am.editStudent") : t("am.addStudent")}</DialogTitle>
         </DialogHeader>
         <div className="grid gap-3 sm:grid-cols-2">
+          <PhotoUploadField
+            label={t("up.photo")}
+            value={form.photo_url}
+            folder={`students/${student?.id ?? "new"}`}
+            onChange={(v) => set("photo_url", v)}
+            className="sm:col-span-2"
+          />
           <TextField label={t("am.name")} value={form.full_name} onChange={(v) => set("full_name", v)} />
           <TextField label={t("am.nameBn")} value={form.full_name_bn} onChange={(v) => set("full_name_bn", v)} />
           <TextField label={t("am.studentCode")} value={form.student_code} onChange={(v) => set("student_code", v)} />
@@ -205,6 +218,11 @@ export function StudentDialog({ open, onOpenChange, student, classes, sections, 
           <TextField label={t("am.guardianRelation")} value={form.guardian_relation} onChange={(v) => set("guardian_relation", v)} />
           <TextAreaField label={t("am.address")} value={form.address} onChange={(v) => set("address", v)} className="sm:col-span-2" />
         </div>
+        {student ? (
+          <StudentDocuments studentId={student.id} />
+        ) : (
+          <p className="text-xs text-muted-foreground">{t("up.saveFirst")}</p>
+        )}
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             {t("am.cancel")}
