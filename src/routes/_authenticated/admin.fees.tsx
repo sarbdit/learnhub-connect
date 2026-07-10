@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Plus, Pencil, Wallet, Receipt, Printer, Download } from "lucide-react";
+import { Plus, Pencil, Wallet, Receipt, Printer, Download, AlertCircle } from "lucide-react";
+
 import { toast } from "sonner";
 import { useApp, useLocalized } from "@/lib/app-settings";
 import { PageHeader } from "@/components/admin/AdminShell";
