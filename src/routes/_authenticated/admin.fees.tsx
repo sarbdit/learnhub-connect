@@ -58,6 +58,7 @@ function FeesPage() {
 
   const [payDialog, setPayDialog] = useState(false);
   const [editPay, setEditPay] = useState<FeePaymentRow | null>(null);
+  const [prefillStudentId, setPrefillStudentId] = useState<string | null>(null);
   const [typeDialog, setTypeDialog] = useState(false);
   const [editType, setEditType] = useState<FeeTypeRow | null>(null);
 
