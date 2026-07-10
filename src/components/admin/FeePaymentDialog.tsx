@@ -18,6 +18,7 @@ interface Props {
   open: boolean;
   onOpenChange: (v: boolean) => void;
   payment: FeePaymentRow | null;
+  prefillStudentId?: string | null;
   students: StudentRow[];
   feeTypes: FeeTypeRow[];
   onSaved: () => void;
@@ -51,7 +52,7 @@ const empty = (): FormState => ({
   note: "",
 });
 
-export function FeePaymentDialog({ open, onOpenChange, payment, students, feeTypes, onSaved }: Props) {
+export function FeePaymentDialog({ open, onOpenChange, payment, prefillStudentId, students, feeTypes, onSaved }: Props) {
   const { t, lang } = useApp();
   const { user } = useAuth();
   const [form, setForm] = useState<FormState>(empty());
@@ -74,9 +75,9 @@ export function FeePaymentDialog({ open, onOpenChange, payment, students, feeTyp
             status: payment.status ?? "paid",
             note: payment.note ?? "",
           }
-        : empty(),
+        : { ...empty(), student_id: prefillStudentId ?? "", status: "due" },
     );
-  }, [open, payment]);
+  }, [open, payment, prefillStudentId]);
 
   const set = (k: keyof FormState, v: string) => setForm((p) => ({ ...p, [k]: v }));
 

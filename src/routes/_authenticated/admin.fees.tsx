@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Plus, Pencil, Wallet, Receipt, Printer, Download } from "lucide-react";
+import { Plus, Pencil, Wallet, Receipt, Printer, Download, AlertCircle } from "lucide-react";
+
 import { toast } from "sonner";
 import { useApp, useLocalized } from "@/lib/app-settings";
 import { PageHeader } from "@/components/admin/AdminShell";
@@ -57,6 +58,7 @@ function FeesPage() {
 
   const [payDialog, setPayDialog] = useState(false);
   const [editPay, setEditPay] = useState<FeePaymentRow | null>(null);
+  const [prefillStudentId, setPrefillStudentId] = useState<string | null>(null);
   const [typeDialog, setTypeDialog] = useState(false);
   const [editType, setEditType] = useState<FeeTypeRow | null>(null);
 
@@ -76,8 +78,36 @@ function FeesPage() {
   );
 
   const totalCollected = sumBy(payments, (p) => p.paid_amount);
+
+  // Per-payment due, aggregated by student.
+  const dueRows = useMemo(() => {
+    const map = new Map<
+      string,
+      { student?: StudentRow; billed: number; discount: number; paid: number; due: number }
+    >();
+    for (const p of payments) {
+      const sid = p.student_id ?? "";
+      const billed = Number(p.amount) || 0;
+      const discount = Number(p.discount) || 0;
+      const paid = Number(p.paid_amount) || 0;
+      const entry =
+        map.get(sid) ?? { student: studentById.get(sid), billed: 0, discount: 0, paid: 0, due: 0 };
+      entry.billed += billed;
+      entry.discount += discount;
+      entry.paid += paid;
+      entry.due += Math.max(0, billed - discount - paid);
+      map.set(sid, entry);
+    }
+    return Array.from(map.values())
+      .filter((r) => r.due > 0.0001)
+      .sort((a, b) => b.due - a.due);
+  }, [payments, studentById]);
+
+  const totalDue = dueRows.reduce((acc, r) => acc + r.due, 0);
+
   const refreshPay = () => invalidate(adminKeys.feePayments);
   const refreshType = () => invalidate(adminKeys.feeTypes);
+
 
   const instName = localized(institution, "name") || t("app.name");
   const methodLabel = (m: string) =>
@@ -170,12 +200,43 @@ function FeesPage() {
     );
   };
 
+  const exportDue = () => {
+    if (dueRows.length === 0) {
+      toast.error(t("fin.noDue"));
+      return;
+    }
+    downloadCsv(
+      `due-report-${new Date().toISOString().slice(0, 10)}`,
+      dueRows,
+      [
+        { header: "Student", pick: (r) => studentName(r.student) },
+        { header: "Code", pick: (r) => r.student?.student_code ?? "" },
+        { header: "Class", pick: (r) => classMap[r.student?.class_id ?? ""] ?? "" },
+        { header: "Roll", pick: (r) => r.student?.roll ?? "" },
+        { header: "Guardian Phone", pick: (r) => r.student?.guardian_phone ?? "" },
+        { header: "Billed", pick: (r) => r.billed },
+        { header: "Discount", pick: (r) => r.discount },
+        { header: "Paid", pick: (r) => r.paid },
+        { header: "Due", pick: (r) => r.due },
+      ],
+    );
+  };
+
+  const collectDueFor = (s?: StudentRow) => {
+    if (!s) return;
+    setEditPay(null);
+    setPrefillStudentId(s.id);
+    setPayDialog(true);
+  };
+
+
   return (
     <div>
       <PageHeader title={t("fin.fees")} description={t("fin.feesDesc")} />
 
-      <div className="mb-6 grid gap-4 sm:grid-cols-3">
+      <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label={t("fin.totalCollected")} value={formatMoney(totalCollected)} tone="text-success" />
+        <StatCard label={t("fin.totalDue")} value={formatMoney(totalDue)} tone="text-destructive" />
         <StatCard label={t("fin.collections")} value={String(payments.length)} />
         <StatCard label={t("fin.feeTypes")} value={String(feeTypes.length)} />
       </div>
@@ -185,17 +246,21 @@ function FeesPage() {
           <TabsTrigger value="collections">
             <Receipt className="h-4 w-4" /> {t("fin.collections")}
           </TabsTrigger>
+          <TabsTrigger value="due">
+            <AlertCircle className="h-4 w-4" /> {t("fin.dueReport")}
+          </TabsTrigger>
           <TabsTrigger value="types">
             <Wallet className="h-4 w-4" /> {t("fin.feeTypes")}
           </TabsTrigger>
         </TabsList>
+
 
         <TabsContent value="collections">
           <div className="mb-4 flex flex-wrap justify-end gap-2">
             <Button variant="outline" onClick={exportPayments} disabled={payments.length === 0}>
               <Download className="h-4 w-4" /> {t("fin.exportCsv")}
             </Button>
-            <Button onClick={() => { setEditPay(null); setPayDialog(true); }}>
+            <Button onClick={() => { setEditPay(null); setPrefillStudentId(null); setPayDialog(true); }}>
               <Plus className="h-4 w-4" /> {t("fin.collectFee")}
             </Button>
           </div>
@@ -251,6 +316,55 @@ function FeesPage() {
           </div>
         </TabsContent>
 
+        <TabsContent value="due">
+          <div className="mb-4 flex flex-wrap justify-end gap-2">
+            <Button variant="outline" onClick={exportDue} disabled={dueRows.length === 0}>
+              <Download className="h-4 w-4" /> {t("fin.exportCsv")}
+            </Button>
+          </div>
+          <div className="overflow-x-auto rounded-2xl border border-border bg-card shadow-card">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t("fin.student")}</TableHead>
+                  <TableHead>{t("am.class")}</TableHead>
+                  <TableHead>{t("fin.totalBilled")}</TableHead>
+                  <TableHead>{t("fin.paidAmount")}</TableHead>
+                  <TableHead>{t("fin.due")}</TableHead>
+                  <TableHead className="text-right">{t("am.actions")}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {isLoading ? (
+                  <TableRow><TableCell colSpan={6} className="py-10 text-center text-muted-foreground">{t("common.loading")}</TableCell></TableRow>
+                ) : dueRows.length === 0 ? (
+                  <TableRow><TableCell colSpan={6} className="py-10 text-center text-muted-foreground">{t("fin.noDue")}</TableCell></TableRow>
+                ) : (
+                  dueRows.map((r) => (
+                    <TableRow key={r.student?.id ?? Math.random()}>
+                      <TableCell className="font-semibold text-foreground">
+                        {studentName(r.student)}
+                        {r.student?.student_code ? <span className="ml-1 font-mono text-xs text-muted-foreground">({r.student.student_code})</span> : null}
+                      </TableCell>
+                      <TableCell>{classMap[r.student?.class_id ?? ""] || "—"}</TableCell>
+                      <TableCell>{formatMoney(r.billed - r.discount)}</TableCell>
+                      <TableCell className="font-semibold">{formatMoney(r.paid)}</TableCell>
+                      <TableCell className="font-bold text-destructive">{formatMoney(r.due)}</TableCell>
+                      <TableCell className="text-right">
+                        <Button variant="outline" size="sm" onClick={() => collectDueFor(r.student)}>
+                          <Plus className="h-4 w-4" /> {t("fin.collectDue")}
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          </div>
+        </TabsContent>
+
+
+
         <TabsContent value="types">
           <div className="mb-4 flex justify-end">
             <Button onClick={() => { setEditType(null); setTypeDialog(true); }}>
@@ -299,12 +413,14 @@ function FeesPage() {
 
       <FeePaymentDialog
         open={payDialog}
-        onOpenChange={setPayDialog}
+        onOpenChange={(v) => { setPayDialog(v); if (!v) setPrefillStudentId(null); }}
         payment={editPay}
+        prefillStudentId={prefillStudentId}
         students={students}
         feeTypes={feeTypes}
         onSaved={refreshPay}
       />
+
       <FeeTypeDialog
         open={typeDialog}
         onOpenChange={setTypeDialog}

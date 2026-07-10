@@ -357,6 +357,12 @@ export const translations: Record<Lang, Dict> = {
     "fin.requiredTitle": "শিরোনাম আবশ্যক",
     "fin.requiredStudent": "একজন শিক্ষার্থী নির্বাচন করুন",
     "fin.requiredEmployee": "একজন কর্মী নির্বাচন করুন",
+    "fin.dueReport": "বকেয়া রিপোর্ট",
+    "fin.totalDue": "মোট বকেয়া",
+    "fin.dueStudents": "বকেয়া শিক্ষার্থী",
+    "fin.totalBilled": "মোট ধার্য",
+    "fin.noDue": "কোনো বকেয়া নেই",
+    "fin.collectDue": "বকেয়া সংগ্রহ",
 
     // exams & results
     "ex.title": "পরীক্ষা",
@@ -851,6 +857,12 @@ export const translations: Record<Lang, Dict> = {
     "fin.requiredTitle": "Title is required",
     "fin.requiredStudent": "Please select a student",
     "fin.requiredEmployee": "Please select an employee",
+    "fin.dueReport": "Due Report",
+    "fin.totalDue": "Total Due",
+    "fin.dueStudents": "Students with Due",
+    "fin.totalBilled": "Total Billed",
+    "fin.noDue": "No dues outstanding",
+    "fin.collectDue": "Collect Due",
 
     // exams & results
     "ex.title": "Exams",
