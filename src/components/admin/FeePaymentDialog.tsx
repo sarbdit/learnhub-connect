@@ -18,6 +18,7 @@ interface Props {
   open: boolean;
   onOpenChange: (v: boolean) => void;
   payment: FeePaymentRow | null;
+  prefillStudentId?: string | null;
   students: StudentRow[];
   feeTypes: FeeTypeRow[];
   onSaved: () => void;
