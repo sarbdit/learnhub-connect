@@ -289,6 +289,8 @@ function FeesPage() {
       </div>`;
     printHtml(t("fin.dueReport"), body);
   };
+
+  const collectDueFor = (s?: StudentRow) => {
     if (!s) return;
     setEditPay(null);
     setPrefillStudentId(s.id);
