@@ -506,7 +506,7 @@ function ClassRoutineTab({ ctx, extraCss, classes, clsName, lang }: any) {
 
   return (
     <Panel>
-      <Field label={t("doc.selectClass")}>
+      <Field label={t("doc.tab.teacherid")}>
         <Select value={classId} onValueChange={setClassId}>
           <SelectTrigger><SelectValue placeholder={t("doc.selectClass")} /></SelectTrigger>
           <SelectContent>
