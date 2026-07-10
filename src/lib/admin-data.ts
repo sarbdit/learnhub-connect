@@ -17,6 +17,7 @@ export type ExamRow = Tables<"exams">;
 export type ExamResultRow = Tables<"exam_results">;
 export type GradeScaleRow = Tables<"grade_scale">;
 export type NoticeRow = Tables<"notices">;
+export type AdmissionRow = Tables<"admission_applications">;
 
 export const adminKeys = {
   classes: ["admin", "classes"] as const,
