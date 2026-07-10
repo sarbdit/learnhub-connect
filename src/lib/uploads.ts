@@ -40,6 +40,27 @@ export async function uploadPhoto(
 }
 
 /**
+ * Upload a public-facing website image (teacher photos, gallery, etc.) to the
+ * private "website" bucket and return a long-lived signed URL. Signed URLs are
+ * viewable by anonymous landing-page visitors because the token is embedded.
+ */
+export async function uploadWebsiteImage(
+  folder: string,
+  file: File,
+): Promise<{ url: string; path: string }> {
+  const path = `${folder}/${Date.now()}-${slugify(file.name)}.${extOf(file.name)}`;
+  const { error } = await supabase.storage
+    .from("website")
+    .upload(path, file, { upsert: true, contentType: file.type });
+  if (error) throw error;
+  const { data, error: signErr } = await supabase.storage
+    .from("website")
+    .createSignedUrl(path, PHOTO_SIGNED_TTL);
+  if (signErr) throw signErr;
+  return { url: data.signedUrl, path };
+}
+
+/**
  * Upload a document (NID, birth certificate, etc.) to the private "documents"
  * bucket. Returns the storage path (kept in the DB) and file name.
  */
