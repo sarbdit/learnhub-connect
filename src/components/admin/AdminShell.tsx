@@ -23,6 +23,8 @@ import {
   MessageSquare,
   FileDown,
   Settings,
+  Globe,
+
 
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
