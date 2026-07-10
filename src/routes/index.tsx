@@ -48,7 +48,13 @@ function Index() {
         <WhyUs />
         <Courses />
         <Facilities />
+        <TeachersSection />
+        <SuccessSection />
+        <GallerySection />
+        <CalendarSection />
         <NoticesSection />
+        <FaqSection />
+        <MapSection />
         <Contact />
       </main>
       <Footer />
