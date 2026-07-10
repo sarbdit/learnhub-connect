@@ -736,3 +736,167 @@ function LogTab() {
     </div>
   );
 }
+
+function PreferencesTab() {
+  const { t, lang } = useApp();
+  const localized = useLocalized();
+  const qc = useQueryClient();
+  const { data: students = [] } = useStudents();
+  const { data: classes = [] } = useClasses();
+  const { data: preferences = [] } = useNotificationPreferences();
+
+  const [search, setSearch] = useState("");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [savingKey, setSavingKey] = useState<string | null>(null);
+
+  const classById = useMemo(
+    () => new Map(classes.map((c) => [c.id, localized(c, "name") || c.name])),
+    [classes, localized],
+  );
+  const prefIndex = useMemo(() => indexPreferences(preferences), [preferences]);
+
+  const sName = (s: StudentRow) =>
+    lang === "bn" ? s.full_name_bn || s.full_name : s.full_name;
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const list = students.filter((s) => s.status === "active");
+    if (!q) return list.slice(0, 100);
+    return list
+      .filter(
+        (s) =>
+          s.full_name.toLowerCase().includes(q) ||
+          (s.full_name_bn || "").toLowerCase().includes(q) ||
+          (s.student_code || "").toLowerCase().includes(q) ||
+          (s.roll || "").toLowerCase().includes(q),
+      )
+      .slice(0, 100);
+  }, [students, search]);
+
+  const selected = selectedId ? students.find((s) => s.id === selectedId) : null;
+
+  async function setPref(trigger: TriggerKey, channel: Channel, value: boolean) {
+    if (!selected) return;
+    const key = `${trigger}|${channel}`;
+    setSavingKey(key);
+    const existing = prefIndex.get(`${selected.id}|${trigger}`);
+    const row = {
+      student_id: selected.id,
+      trigger_key: trigger,
+      sms_enabled:
+        channel === "sms" ? value : existing?.sms_enabled ?? true,
+      whatsapp_enabled:
+        channel === "whatsapp" ? value : existing?.whatsapp_enabled ?? true,
+    };
+    const { error } = await supabase
+      .from("notification_preferences")
+      .upsert(row, { onConflict: "student_id,trigger_key" });
+    setSavingKey(null);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    void qc.invalidateQueries({ queryKey: notificationKeys.preferences });
+  }
+
+  return (
+    <div className="grid gap-4 md:grid-cols-[280px_1fr]">
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base">{t("nt.selectStudent")}</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-2">
+          <Input
+            placeholder={t("nt.searchStudent")}
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+          <div className="max-h-[420px] space-y-1 overflow-y-auto">
+            {filtered.length === 0 ? (
+              <p className="py-6 text-center text-sm text-muted-foreground">
+                {t("nt.noStudents")}
+              </p>
+            ) : (
+              filtered.map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => setSelectedId(s.id)}
+                  className={`w-full rounded-md px-3 py-2 text-left text-sm transition-colors ${
+                    selectedId === s.id
+                      ? "bg-primary text-primary-foreground"
+                      : "hover:bg-muted"
+                  }`}
+                >
+                  <span className="font-medium">{sName(s)}</span>
+                  <span
+                    className={`ml-2 text-xs ${
+                      selectedId === s.id
+                        ? "text-primary-foreground/80"
+                        : "text-muted-foreground"
+                    }`}
+                  >
+                    {s.class_id ? classById.get(s.class_id) : ""}
+                    {s.roll ? ` · ${s.roll}` : ""}
+                  </span>
+                </button>
+              ))
+            )}
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base">
+            {selected ? sName(selected) : t("nt.prefsTitle")}
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          {!selected ? (
+            <p className="py-8 text-center text-sm text-muted-foreground">
+              {t("nt.prefsHint")}
+            </p>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t("nt.trigger")}</TableHead>
+                  <TableHead className="text-center">{t("nt.sms")}</TableHead>
+                  <TableHead className="text-center">{t("nt.whatsapp")}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {TRIGGER_KEYS.map((k) => {
+                  const p = prefIndex.get(`${selected.id}|${k}`);
+                  const smsOn = p ? p.sms_enabled : true;
+                  const waOn = p ? p.whatsapp_enabled : true;
+                  return (
+                    <TableRow key={k}>
+                      <TableCell className="font-medium">{t(`nt.${k}`)}</TableCell>
+                      <TableCell className="text-center">
+                        <Switch
+                          checked={smsOn}
+                          disabled={savingKey === `${k}|sms`}
+                          onCheckedChange={(v) => setPref(k, "sms", v)}
+                        />
+                      </TableCell>
+                      <TableCell className="text-center">
+                        <Switch
+                          checked={waOn}
+                          disabled={savingKey === `${k}|whatsapp`}
+                          onCheckedChange={(v) => setPref(k, "whatsapp", v)}
+                        />
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
