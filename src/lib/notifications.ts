@@ -62,6 +62,44 @@ export function useNotificationLogs() {
   });
 }
 
+export function useNotificationPreferences() {
+  return useQuery({
+    queryKey: notificationKeys.preferences,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("notification_preferences")
+        .select("*");
+      if (error) throw error;
+      return data as NotificationPreference[];
+    },
+  });
+}
+
+/** Index preferences by `${studentId}|${triggerKey}` for fast lookups. */
+export function indexPreferences(
+  prefs: NotificationPreference[],
+): Map<string, NotificationPreference> {
+  return new Map(prefs.map((p) => [`${p.student_id}|${p.trigger_key}`, p]));
+}
+
+/**
+ * Whether a channel is enabled for a student + trigger.
+ * Missing rows mean opted-in (default true).
+ */
+export function isChannelEnabled(
+  index: Map<string, NotificationPreference>,
+  studentId: string | null,
+  trigger: TriggerKey,
+  channel: Channel,
+): boolean {
+  if (!studentId) return true;
+  const p = index.get(`${studentId}|${trigger}`);
+  if (!p) return true;
+  return channel === "sms" ? p.sms_enabled : p.whatsapp_enabled;
+}
+
+
+
 /** Fill {placeholders} in a template body with real values (missing -> ""). */
 export function renderTemplate(
   body: string,
