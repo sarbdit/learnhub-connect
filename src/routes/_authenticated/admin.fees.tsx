@@ -222,6 +222,74 @@ function FeesPage() {
     );
   };
 
+  const printDueReport = () => {
+    if (dueRows.length === 0) {
+      toast.error(t("fin.noDue"));
+      return;
+    }
+    const logo = institution?.logo_url
+      ? `<img class="logo" src="${esc(institution.logo_url)}" alt="" />`
+      : `<div class="logo-fallback">${esc(instName.charAt(0) || "S")}</div>`;
+    const contact = [institution?.phone, institution?.email].filter(Boolean).map(esc).join(" · ");
+
+    const rows = dueRows
+      .map((r, i) => {
+        const s = r.student;
+        return `<tr>
+          <td class="num">${i + 1}</td>
+          <td>${esc(studentName(s))}${s?.student_code ? ` <span style="color:#64748b">(${esc(s.student_code)})</span>` : ""}</td>
+          <td>${esc(classMap[s?.class_id ?? ""] || "—")}</td>
+          <td>${esc(s?.roll || "—")}</td>
+          <td>${esc(s?.guardian_phone || "—")}</td>
+          <td class="num">${esc(formatMoney(r.billed - r.discount))}</td>
+          <td class="num">${esc(formatMoney(r.paid))}</td>
+          <td class="num" style="font-weight:800;color:#b91c1c">${esc(formatMoney(r.due))}</td>
+        </tr>`;
+      })
+      .join("");
+
+    const body = `
+      <div class="card">
+        <div class="head">
+          ${logo}
+          <div>
+            <h1>${esc(instName)}</h1>
+            ${institution?.address ? `<p>${esc(institution.address)}</p>` : ""}
+            ${contact ? `<p>${contact}</p>` : ""}
+            ${institution?.eiin ? `<p>EIIN: ${esc(institution.eiin)}</p>` : ""}
+          </div>
+        </div>
+        <div class="doc-title">${esc(t("fin.dueReport"))}</div>
+        <div class="meta">
+          <span><b>${esc(t("fin.dueStudents"))}:</b> ${dueRows.length}</span>
+          <span><b>${esc(t("fin.printedOn"))}:</b> ${esc(new Date().toLocaleString())}</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th class="num">${esc(t("fin.serial"))}</th>
+              <th>${esc(t("fin.student"))}</th>
+              <th>${esc(t("am.class"))}</th>
+              <th>${esc(t("fin.roll"))}</th>
+              <th>${esc(t("fin.guardianPhone"))}</th>
+              <th class="num">${esc(t("fin.totalBilled"))}</th>
+              <th class="num">${esc(t("fin.paidAmount"))}</th>
+              <th class="num">${esc(t("fin.due"))}</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+          <tfoot>
+            <tr>
+              <td colspan="7" style="text-align:right">${esc(t("fin.grandTotalDue"))}</td>
+              <td class="num" style="color:#b91c1c">${esc(formatMoney(totalDue))}</td>
+            </tr>
+          </tfoot>
+        </table>
+        <div class="foot">${esc(instName)} · ${esc(t("fin.dueReport"))}</div>
+      </div>`;
+    printHtml(t("fin.dueReport"), body);
+  };
+
   const collectDueFor = (s?: StudentRow) => {
     if (!s) return;
     setEditPay(null);
@@ -318,6 +386,9 @@ function FeesPage() {
 
         <TabsContent value="due">
           <div className="mb-4 flex flex-wrap justify-end gap-2">
+            <Button variant="outline" onClick={printDueReport} disabled={dueRows.length === 0}>
+              <Printer className="h-4 w-4" /> {t("fin.printReport")}
+            </Button>
             <Button variant="outline" onClick={exportDue} disabled={dueRows.length === 0}>
               <Download className="h-4 w-4" /> {t("fin.exportCsv")}
             </Button>
