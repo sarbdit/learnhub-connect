@@ -52,7 +52,7 @@ const empty = (): FormState => ({
   note: "",
 });
 
-export function FeePaymentDialog({ open, onOpenChange, payment, students, feeTypes, onSaved }: Props) {
+export function FeePaymentDialog({ open, onOpenChange, payment, prefillStudentId, students, feeTypes, onSaved }: Props) {
   const { t, lang } = useApp();
   const { user } = useAuth();
   const [form, setForm] = useState<FormState>(empty());
