@@ -141,6 +141,7 @@ export function StudentDialog({ open, onOpenChange, student, classes, sections, 
       guardian_phone: form.guardian_phone || null,
       guardian_relation: form.guardian_relation || null,
       status: form.status,
+      photo_url: form.photo_url || null,
     };
     const { error } = student
       ? await supabase.from("students").update(payload).eq("id", student.id)
