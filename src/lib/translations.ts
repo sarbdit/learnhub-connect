@@ -1188,6 +1188,8 @@ export const translations: Record<Lang, Dict> = {
     "nt.tabTemplates": "Templates",
     "nt.tabLog": "Log",
     "nt.tabPrefs": "Preferences",
+    "nt.autoTitle": "Automated schedule active",
+    "nt.autoDesc": "Fee due reminders are sent by SMS every day at 10:00 AM and absence alerts at 11:30 AM, respecting each student's preferences. Goes live after publishing.",
     "nt.selectStudent": "Select student",
     "nt.searchStudent": "Search by name, code or roll",
     "nt.noStudents": "No students found",
