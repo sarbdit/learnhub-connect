@@ -210,7 +210,16 @@ function ArrayEditor({
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             {fields.map((f) =>
-              f.area ? (
+              f.image ? (
+                <ImageField
+                  key={f.key}
+                  label={f.label}
+                  value={item[f.key] ?? ""}
+                  folder={folder}
+                  onChange={(v) => setItem(idx, f.key, v)}
+                  className={f.full ? "sm:col-span-2" : undefined}
+                />
+              ) : f.area ? (
                 <TextAreaField
                   key={f.key}
                   label={f.label}
