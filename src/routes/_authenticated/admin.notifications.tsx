@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { MessageCircle, Send, Copy, Check, Download } from "lucide-react";
+import { MessageCircle, Send, Copy, Check, Download, Clock } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useApp, useLocalized } from "@/lib/app-settings";
 import { PageHeader } from "@/components/admin/AdminShell";
@@ -22,12 +22,16 @@ import {
 import {
   useNotificationTemplates,
   useNotificationLogs,
+  useNotificationPreferences,
   notificationKeys,
   renderTemplate,
   whatsappLink,
+  indexPreferences,
+  isChannelEnabled,
   TRIGGER_KEYS,
   TEMPLATE_PLACEHOLDERS,
   type TriggerKey,
+  type Channel,
   type NotificationTemplate,
 } from "@/lib/notifications";
 import { sendBulkSms } from "@/lib/sms.functions";
@@ -88,6 +92,8 @@ function NotificationsPage() {
   const { data: gradeScale = [] } = useGradeScale();
   const { data: notices = [] } = useNotices();
   const { data: templates = [] } = useNotificationTemplates();
+  const { data: preferences = [] } = useNotificationPreferences();
+  const prefIndex = useMemo(() => indexPreferences(preferences), [preferences]);
 
   const [trigger, setTrigger] = useState<TriggerKey>("fee_due");
   const [date, setDate] = useState(todayISO());
@@ -279,11 +285,20 @@ function NotificationsPage() {
     instName,
   ]);
 
-  // Selection: default to all recipients that have a phone number.
+  // Preference-aware eligibility per channel.
+  const smsAllowed = (r: Recipient) =>
+    isChannelEnabled(prefIndex, r.studentId, trigger, "sms");
+  const waAllowed = (r: Recipient) =>
+    isChannelEnabled(prefIndex, r.studentId, trigger, "whatsapp");
+
+  const withPhone = recipients.filter((r) => r.phone);
+  const smsEligible = withPhone.filter(smsAllowed);
+
+  // Selection: default to recipients with a phone number that allow SMS.
   const [selected, setSelected] = useState<Set<string>>(new Set());
-  const selectionSig = `${trigger}|${date}|${examId}|${noticeId}|${recipients.length}`;
+  const selectionSig = `${trigger}|${date}|${examId}|${noticeId}|${recipients.length}|${preferences.length}`;
   useEffect(() => {
-    setSelected(new Set(recipients.filter((r) => r.phone).map((r) => r.id)));
+    setSelected(new Set(smsEligible.map((r) => r.id)));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectionSig]);
 
@@ -295,7 +310,6 @@ function NotificationsPage() {
       return next;
     });
 
-  const withPhone = recipients.filter((r) => r.phone);
 
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const runSms = useServerFn(sendBulkSms);
@@ -334,7 +348,7 @@ function NotificationsPage() {
   }
 
   async function handleSendAllSms() {
-    const chosen = withPhone.filter((r) => selected.has(r.id));
+    const chosen = smsEligible.filter((r) => selected.has(r.id));
     if (chosen.length === 0) {
       toast.error(t("nt.selectRecipients"));
       return;
@@ -373,12 +387,22 @@ function NotificationsPage() {
       <Tabs defaultValue="send">
         <TabsList>
           <TabsTrigger value="send">{t("nt.tabSend")}</TabsTrigger>
+          <TabsTrigger value="preferences">{t("nt.tabPrefs")}</TabsTrigger>
           <TabsTrigger value="templates">{t("nt.tabTemplates")}</TabsTrigger>
           <TabsTrigger value="log">{t("nt.tabLog")}</TabsTrigger>
         </TabsList>
 
+
         {/* SEND */}
         <TabsContent value="send" className="mt-4 space-y-4">
+          <div className="flex items-start gap-2 rounded-lg border border-primary/20 bg-primary/5 p-3 text-sm">
+            <Clock className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+            <div>
+              <p className="font-medium">{t("nt.autoTitle")}</p>
+              <p className="text-muted-foreground">{t("nt.autoDesc")}</p>
+            </div>
+          </div>
+
           <Card>
             <CardContent className="grid gap-4 pt-6 sm:grid-cols-2 lg:grid-cols-4">
               <div className="space-y-1.5">
@@ -454,11 +478,14 @@ function NotificationsPage() {
             <Badge variant="secondary">
               {t("nt.recipients")}: {withPhone.length} / {recipients.length}
             </Badge>
+            <Badge variant="outline">
+              {t("nt.smsAllowed")}: {smsEligible.length}
+            </Badge>
             <div className="flex-1" />
             <Button
               variant="outline"
               size="sm"
-              onClick={() => setSelected(new Set(withPhone.map((r) => r.id)))}
+              onClick={() => setSelected(new Set(smsEligible.map((r) => r.id)))}
             >
               {t("nt.selectAll")}
             </Button>
@@ -490,16 +517,26 @@ function NotificationsPage() {
                       </TableCell>
                     </TableRow>
                   ) : (
-                    recipients.map((r) => (
-                      <TableRow key={r.id}>
+                    recipients.map((r) => {
+                      const smsOk = smsAllowed(r);
+                      const waOk = waAllowed(r);
+                      return (
+                      <TableRow key={r.id} className={!smsOk && !waOk ? "opacity-60" : undefined}>
                         <TableCell>
                           <Checkbox
                             checked={selected.has(r.id)}
-                            disabled={!r.phone}
+                            disabled={!r.phone || !smsOk}
                             onCheckedChange={() => toggle(r.id)}
                           />
                         </TableCell>
-                        <TableCell className="font-medium">{r.name}</TableCell>
+                        <TableCell className="font-medium">
+                          {r.name}
+                          {!smsOk && (
+                            <Badge variant="outline" className="ml-2 text-[10px]">
+                              {t("nt.smsOptedOut")}
+                            </Badge>
+                          )}
+                        </TableCell>
                         <TableCell>
                           {r.phone || (
                             <span className="text-xs text-muted-foreground">{t("nt.noPhone")}</span>
@@ -526,7 +563,8 @@ function NotificationsPage() {
                             <Button
                               variant="outline"
                               size="sm"
-                              disabled={!r.phone}
+                              disabled={!r.phone || !waOk}
+                              title={!waOk ? t("nt.waOptedOut") : undefined}
                               onClick={() => handleWhatsApp(r)}
                             >
                               <MessageCircle className="h-4 w-4 text-success" />
@@ -534,13 +572,22 @@ function NotificationsPage() {
                           </div>
                         </TableCell>
                       </TableRow>
-                    ))
+                      );
+                    })
+
                   )}
                 </TableBody>
               </Table>
             </CardContent>
           </Card>
         </TabsContent>
+
+        {/* PREFERENCES */}
+        <TabsContent value="preferences" className="mt-4">
+          <PreferencesTab />
+        </TabsContent>
+
+
 
         {/* TEMPLATES */}
         <TabsContent value="templates" className="mt-4 space-y-4">
@@ -697,3 +744,167 @@ function LogTab() {
     </div>
   );
 }
+
+function PreferencesTab() {
+  const { t, lang } = useApp();
+  const localized = useLocalized();
+  const qc = useQueryClient();
+  const { data: students = [] } = useStudents();
+  const { data: classes = [] } = useClasses();
+  const { data: preferences = [] } = useNotificationPreferences();
+
+  const [search, setSearch] = useState("");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [savingKey, setSavingKey] = useState<string | null>(null);
+
+  const classById = useMemo(
+    () => new Map(classes.map((c) => [c.id, localized(c, "name") || c.name])),
+    [classes, localized],
+  );
+  const prefIndex = useMemo(() => indexPreferences(preferences), [preferences]);
+
+  const sName = (s: StudentRow) =>
+    lang === "bn" ? s.full_name_bn || s.full_name : s.full_name;
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const list = students.filter((s) => s.status === "active");
+    if (!q) return list.slice(0, 100);
+    return list
+      .filter(
+        (s) =>
+          s.full_name.toLowerCase().includes(q) ||
+          (s.full_name_bn || "").toLowerCase().includes(q) ||
+          (s.student_code || "").toLowerCase().includes(q) ||
+          (s.roll || "").toLowerCase().includes(q),
+      )
+      .slice(0, 100);
+  }, [students, search]);
+
+  const selected = selectedId ? students.find((s) => s.id === selectedId) : null;
+
+  async function setPref(trigger: TriggerKey, channel: Channel, value: boolean) {
+    if (!selected) return;
+    const key = `${trigger}|${channel}`;
+    setSavingKey(key);
+    const existing = prefIndex.get(`${selected.id}|${trigger}`);
+    const row = {
+      student_id: selected.id,
+      trigger_key: trigger,
+      sms_enabled:
+        channel === "sms" ? value : existing?.sms_enabled ?? true,
+      whatsapp_enabled:
+        channel === "whatsapp" ? value : existing?.whatsapp_enabled ?? true,
+    };
+    const { error } = await supabase
+      .from("notification_preferences")
+      .upsert(row, { onConflict: "student_id,trigger_key" });
+    setSavingKey(null);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    void qc.invalidateQueries({ queryKey: notificationKeys.preferences });
+  }
+
+  return (
+    <div className="grid gap-4 md:grid-cols-[280px_1fr]">
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base">{t("nt.selectStudent")}</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-2">
+          <Input
+            placeholder={t("nt.searchStudent")}
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+          <div className="max-h-[420px] space-y-1 overflow-y-auto">
+            {filtered.length === 0 ? (
+              <p className="py-6 text-center text-sm text-muted-foreground">
+                {t("nt.noStudents")}
+              </p>
+            ) : (
+              filtered.map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => setSelectedId(s.id)}
+                  className={`w-full rounded-md px-3 py-2 text-left text-sm transition-colors ${
+                    selectedId === s.id
+                      ? "bg-primary text-primary-foreground"
+                      : "hover:bg-muted"
+                  }`}
+                >
+                  <span className="font-medium">{sName(s)}</span>
+                  <span
+                    className={`ml-2 text-xs ${
+                      selectedId === s.id
+                        ? "text-primary-foreground/80"
+                        : "text-muted-foreground"
+                    }`}
+                  >
+                    {s.class_id ? classById.get(s.class_id) : ""}
+                    {s.roll ? ` · ${s.roll}` : ""}
+                  </span>
+                </button>
+              ))
+            )}
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base">
+            {selected ? sName(selected) : t("nt.prefsTitle")}
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          {!selected ? (
+            <p className="py-8 text-center text-sm text-muted-foreground">
+              {t("nt.prefsHint")}
+            </p>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t("nt.trigger")}</TableHead>
+                  <TableHead className="text-center">{t("nt.sms")}</TableHead>
+                  <TableHead className="text-center">{t("nt.whatsapp")}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {TRIGGER_KEYS.map((k) => {
+                  const p = prefIndex.get(`${selected.id}|${k}`);
+                  const smsOn = p ? p.sms_enabled : true;
+                  const waOn = p ? p.whatsapp_enabled : true;
+                  return (
+                    <TableRow key={k}>
+                      <TableCell className="font-medium">{t(`nt.${k}`)}</TableCell>
+                      <TableCell className="text-center">
+                        <Switch
+                          checked={smsOn}
+                          disabled={savingKey === `${k}|sms`}
+                          onCheckedChange={(v) => setPref(k, "sms", v)}
+                        />
+                      </TableCell>
+                      <TableCell className="text-center">
+                        <Switch
+                          checked={waOn}
+                          disabled={savingKey === `${k}|whatsapp`}
+                          onCheckedChange={(v) => setPref(k, "whatsapp", v)}
+                        />
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+

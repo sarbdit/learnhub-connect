@@ -4,8 +4,11 @@ import type { Tables } from "@/integrations/supabase/types";
 
 export type NotificationTemplate = Tables<"notification_templates">;
 export type NotificationLog = Tables<"notification_logs">;
+export type NotificationPreference = Tables<"notification_preferences">;
 
 export type TriggerKey = "fee_due" | "fee_paid" | "absent" | "result" | "notice";
+
+export type Channel = "sms" | "whatsapp";
 
 export const TRIGGER_KEYS: TriggerKey[] = [
   "fee_due",
@@ -27,6 +30,7 @@ export const TEMPLATE_PLACEHOLDERS: Record<TriggerKey, string[]> = {
 export const notificationKeys = {
   templates: ["admin", "notification_templates"] as const,
   logs: ["admin", "notification_logs"] as const,
+  preferences: ["admin", "notification_preferences"] as const,
 };
 
 export function useNotificationTemplates() {
@@ -57,6 +61,44 @@ export function useNotificationLogs() {
     },
   });
 }
+
+export function useNotificationPreferences() {
+  return useQuery({
+    queryKey: notificationKeys.preferences,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("notification_preferences")
+        .select("*");
+      if (error) throw error;
+      return data as NotificationPreference[];
+    },
+  });
+}
+
+/** Index preferences by `${studentId}|${triggerKey}` for fast lookups. */
+export function indexPreferences(
+  prefs: NotificationPreference[],
+): Map<string, NotificationPreference> {
+  return new Map(prefs.map((p) => [`${p.student_id}|${p.trigger_key}`, p]));
+}
+
+/**
+ * Whether a channel is enabled for a student + trigger.
+ * Missing rows mean opted-in (default true).
+ */
+export function isChannelEnabled(
+  index: Map<string, NotificationPreference>,
+  studentId: string | null,
+  trigger: TriggerKey,
+  channel: Channel,
+): boolean {
+  if (!studentId) return true;
+  const p = index.get(`${studentId}|${trigger}`);
+  if (!p) return true;
+  return channel === "sms" ? p.sms_enabled : p.whatsapp_enabled;
+}
+
+
 
 /** Fill {placeholders} in a template body with real values (missing -> ""). */
 export function renderTemplate(
