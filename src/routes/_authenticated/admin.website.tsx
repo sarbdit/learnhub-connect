@@ -1,12 +1,22 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Plus, Trash2, ChevronUp, ChevronDown, ImageIcon } from "lucide-react";
+import {
+  Plus,
+  Trash2,
+  ChevronUp,
+  ChevronDown,
+  ImageIcon,
+  Upload,
+  Loader2,
+  X,
+} from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useApp } from "@/lib/app-settings";
 import { useAuth } from "@/hooks/use-auth";
 import { getLandingContent, type LandingContent } from "@/lib/landing-content";
+import { uploadWebsiteImage } from "@/lib/uploads";
 import { PageHeader } from "@/components/admin/AdminShell";
 import { TextField, TextAreaField } from "@/components/admin/fields";
 import { Button } from "@/components/ui/button";
