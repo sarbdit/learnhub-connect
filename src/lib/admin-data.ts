@@ -282,6 +282,96 @@ export function useAdmissions() {
   });
 }
 
+export function useGroups() {
+  return useQuery({
+    queryKey: adminKeys.groups,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("groups")
+        .select("*")
+        .order("sort_order", { ascending: true })
+        .order("name", { ascending: true });
+      if (error) throw error;
+      return data as GroupRow[];
+    },
+  });
+}
+
+export function useAcademicYears() {
+  return useQuery({
+    queryKey: adminKeys.academicYears,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("academic_years")
+        .select("*")
+        .order("is_current", { ascending: false })
+        .order("name", { ascending: false });
+      if (error) throw error;
+      return data as AcademicYearRow[];
+    },
+  });
+}
+
+export function useShifts() {
+  return useQuery({
+    queryKey: adminKeys.shifts,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("shifts")
+        .select("*")
+        .order("sort_order", { ascending: true })
+        .order("name", { ascending: true });
+      if (error) throw error;
+      return data as ShiftRow[];
+    },
+  });
+}
+
+export function useRoutineSlots() {
+  return useQuery({
+    queryKey: adminKeys.routineSlots,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("routine_slots")
+        .select("*")
+        .order("day_of_week", { ascending: true })
+        .order("period_no", { ascending: true });
+      if (error) throw error;
+      return data as RoutineSlotRow[];
+    },
+  });
+}
+
+export function useTeacherAssignments() {
+  return useQuery({
+    queryKey: adminKeys.teacherAssignments,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("teacher_assignments")
+        .select("*")
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data as TeacherAssignmentRow[];
+    },
+  });
+}
+
+export function useSyllabus() {
+  return useQuery({
+    queryKey: adminKeys.syllabus,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("syllabus")
+        .select("*")
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data as SyllabusRow[];
+    },
+  });
+}
+
+
+
 /** Grade + point for a percentage, from a grade scale. */
 export function gradeFor(percent: number, scale: GradeScaleRow[]) {
   const band = scale.find((g) => percent >= Number(g.min_percent) && percent <= Number(g.max_percent));
