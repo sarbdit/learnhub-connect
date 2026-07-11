@@ -14,6 +14,36 @@ export type Database = {
   }
   public: {
     Tables: {
+      academic_years: {
+        Row: {
+          created_at: string
+          end_date: string | null
+          id: string
+          is_current: boolean
+          name: string
+          start_date: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          end_date?: string | null
+          id?: string
+          is_current?: boolean
+          name: string
+          start_date?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          end_date?: string | null
+          id?: string
+          is_current?: boolean
+          name?: string
+          start_date?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       admission_applications: {
         Row: {
           address: string | null
@@ -422,6 +452,33 @@ export type Database = {
         }
         Relationships: []
       }
+      groups: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          name_bn: string | null
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          name_bn?: string | null
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          name_bn?: string | null
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       institution_settings: {
         Row: {
           academic_year: string | null
@@ -681,6 +738,80 @@ export type Database = {
         }
         Relationships: []
       }
+      routine_slots: {
+        Row: {
+          class_id: string | null
+          created_at: string
+          day_of_week: number
+          end_time: string | null
+          id: string
+          period_no: number
+          room: string | null
+          section_id: string | null
+          start_time: string | null
+          subject_id: string | null
+          teacher_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          class_id?: string | null
+          created_at?: string
+          day_of_week: number
+          end_time?: string | null
+          id?: string
+          period_no?: number
+          room?: string | null
+          section_id?: string | null
+          start_time?: string | null
+          subject_id?: string | null
+          teacher_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          class_id?: string | null
+          created_at?: string
+          day_of_week?: number
+          end_time?: string | null
+          id?: string
+          period_no?: number
+          room?: string | null
+          section_id?: string | null
+          start_time?: string | null
+          subject_id?: string | null
+          teacher_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "routine_slots_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "classes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "routine_slots_section_id_fkey"
+            columns: ["section_id"]
+            isOneToOne: false
+            referencedRelation: "sections"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "routine_slots_subject_id_fkey"
+            columns: ["subject_id"]
+            isOneToOne: false
+            referencedRelation: "subjects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "routine_slots_teacher_id_fkey"
+            columns: ["teacher_id"]
+            isOneToOne: false
+            referencedRelation: "teachers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       salary_payments: {
         Row: {
           amount: number
@@ -766,6 +897,39 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      shifts: {
+        Row: {
+          created_at: string
+          end_time: string | null
+          id: string
+          name: string
+          name_bn: string | null
+          sort_order: number
+          start_time: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          end_time?: string | null
+          id?: string
+          name: string
+          name_bn?: string | null
+          sort_order?: number
+          start_time?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          end_time?: string | null
+          id?: string
+          name?: string
+          name_bn?: string | null
+          sort_order?: number
+          start_time?: string | null
+          updated_at?: string
+        }
+        Relationships: []
       }
       staff: {
         Row: {
@@ -874,6 +1038,7 @@ export type Database = {
           full_name: string
           full_name_bn: string | null
           gender: string | null
+          group_id: string | null
           guardian_name: string | null
           guardian_phone: string | null
           guardian_relation: string | null
@@ -883,6 +1048,7 @@ export type Database = {
           religion: string | null
           roll: string | null
           section_id: string | null
+          shift_id: string | null
           status: string
           student_code: string | null
           updated_at: string
@@ -899,6 +1065,7 @@ export type Database = {
           full_name: string
           full_name_bn?: string | null
           gender?: string | null
+          group_id?: string | null
           guardian_name?: string | null
           guardian_phone?: string | null
           guardian_relation?: string | null
@@ -908,6 +1075,7 @@ export type Database = {
           religion?: string | null
           roll?: string | null
           section_id?: string | null
+          shift_id?: string | null
           status?: string
           student_code?: string | null
           updated_at?: string
@@ -924,6 +1092,7 @@ export type Database = {
           full_name?: string
           full_name_bn?: string | null
           gender?: string | null
+          group_id?: string | null
           guardian_name?: string | null
           guardian_phone?: string | null
           guardian_relation?: string | null
@@ -933,6 +1102,7 @@ export type Database = {
           religion?: string | null
           roll?: string | null
           section_id?: string | null
+          shift_id?: string | null
           status?: string
           student_code?: string | null
           updated_at?: string
@@ -947,10 +1117,24 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "students_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "groups"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "students_section_id_fkey"
             columns: ["section_id"]
             isOneToOne: false
             referencedRelation: "sections"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "students_shift_id_fkey"
+            columns: ["shift_id"]
+            isOneToOne: false
+            referencedRelation: "shifts"
             referencedColumns: ["id"]
           },
         ]
@@ -998,6 +1182,113 @@ export type Database = {
             columns: ["class_id"]
             isOneToOne: false
             referencedRelation: "classes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      syllabus: {
+        Row: {
+          class_id: string | null
+          created_at: string
+          description: string | null
+          file_url: string | null
+          id: string
+          subject_id: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          class_id?: string | null
+          created_at?: string
+          description?: string | null
+          file_url?: string | null
+          id?: string
+          subject_id?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          class_id?: string | null
+          created_at?: string
+          description?: string | null
+          file_url?: string | null
+          id?: string
+          subject_id?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "syllabus_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "classes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "syllabus_subject_id_fkey"
+            columns: ["subject_id"]
+            isOneToOne: false
+            referencedRelation: "subjects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      teacher_assignments: {
+        Row: {
+          class_id: string | null
+          created_at: string
+          id: string
+          section_id: string | null
+          subject_id: string | null
+          teacher_id: string
+          updated_at: string
+        }
+        Insert: {
+          class_id?: string | null
+          created_at?: string
+          id?: string
+          section_id?: string | null
+          subject_id?: string | null
+          teacher_id: string
+          updated_at?: string
+        }
+        Update: {
+          class_id?: string | null
+          created_at?: string
+          id?: string
+          section_id?: string | null
+          subject_id?: string | null
+          teacher_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "teacher_assignments_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "classes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "teacher_assignments_section_id_fkey"
+            columns: ["section_id"]
+            isOneToOne: false
+            referencedRelation: "sections"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "teacher_assignments_subject_id_fkey"
+            columns: ["subject_id"]
+            isOneToOne: false
+            referencedRelation: "subjects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "teacher_assignments_teacher_id_fkey"
+            columns: ["teacher_id"]
+            isOneToOne: false
+            referencedRelation: "teachers"
             referencedColumns: ["id"]
           },
         ]
