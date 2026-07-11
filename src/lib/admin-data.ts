@@ -18,6 +18,12 @@ export type ExamResultRow = Tables<"exam_results">;
 export type GradeScaleRow = Tables<"grade_scale">;
 export type NoticeRow = Tables<"notices">;
 export type AdmissionRow = Tables<"admission_applications">;
+export type GroupRow = Tables<"groups">;
+export type AcademicYearRow = Tables<"academic_years">;
+export type ShiftRow = Tables<"shifts">;
+export type RoutineSlotRow = Tables<"routine_slots">;
+export type TeacherAssignmentRow = Tables<"teacher_assignments">;
+export type SyllabusRow = Tables<"syllabus">;
 
 export const adminKeys = {
   classes: ["admin", "classes"] as const,
