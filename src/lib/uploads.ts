@@ -61,6 +61,25 @@ export async function uploadWebsiteImage(
 }
 
 /**
+ * Upload a syllabus / lesson-plan file to the private "documents" bucket and
+ * return a long-lived signed URL that can be stored in a file_url column.
+ */
+export async function uploadSyllabusFile(
+  file: File,
+): Promise<{ url: string; path: string }> {
+  const path = `syllabus/${Date.now()}-${slugify(file.name)}.${extOf(file.name)}`;
+  const { error } = await supabase.storage
+    .from("documents")
+    .upload(path, file, { upsert: true, contentType: file.type });
+  if (error) throw error;
+  const { data, error: signErr } = await supabase.storage
+    .from("documents")
+    .createSignedUrl(path, PHOTO_SIGNED_TTL);
+  if (signErr) throw signErr;
+  return { url: data.signedUrl, path };
+}
+
+/**
  * Upload a document (NID, birth certificate, etc.) to the private "documents"
  * bucket. Returns the storage path (kept in the DB) and file name.
  */

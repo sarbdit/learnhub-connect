@@ -31,7 +31,13 @@ type TableName =
   | "exam_results"
   | "grade_scale"
   | "notices"
-  | "admission_applications";
+  | "admission_applications"
+  | "groups"
+  | "academic_years"
+  | "shifts"
+  | "routine_slots"
+  | "teacher_assignments"
+  | "syllabus";
 
 export function DeleteButton({
   table,
