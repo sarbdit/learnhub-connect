@@ -79,6 +79,8 @@ export async function uploadSyllabusFile(
   return { url: data.signedUrl, path };
 }
 
+/**
+ * Upload a document (NID, birth certificate, etc.) to the private "documents"
  * bucket. Returns the storage path (kept in the DB) and file name.
  */
 export async function uploadDocument(
