@@ -42,6 +42,12 @@ export const adminKeys = {
   gradeScale: ["admin", "grade_scale"] as const,
   notices: ["admin", "notices"] as const,
   admissions: ["admin", "admission_applications"] as const,
+  groups: ["admin", "groups"] as const,
+  academicYears: ["admin", "academic_years"] as const,
+  shifts: ["admin", "shifts"] as const,
+  routineSlots: ["admin", "routine_slots"] as const,
+  teacherAssignments: ["admin", "teacher_assignments"] as const,
+  syllabus: ["admin", "syllabus"] as const,
 };
 
 
