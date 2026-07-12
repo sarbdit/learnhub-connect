@@ -209,6 +209,21 @@ export function useAttendanceByDate(date: string) {
   });
 }
 
+export function useEmployeeAttendanceByDate(date: string) {
+  return useQuery({
+    queryKey: [...adminKeys.employeeAttendance, date],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("employee_attendance")
+        .select("*")
+        .eq("date", date);
+      if (error) throw error;
+      return data as EmployeeAttendanceRow[];
+    },
+    enabled: !!date,
+  });
+}
+
 
 
 export function useExams() {
