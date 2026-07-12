@@ -62,6 +62,8 @@ const empty = (): FormState => ({
   religion: "",
   class_id: "",
   section_id: "",
+  group_id: "",
+  shift_id: "",
   admission_date: new Date().toISOString().slice(0, 10),
   phone: "",
   email: "",
