@@ -34,6 +34,7 @@ export const adminKeys = {
   teachers: ["admin", "teachers"] as const,
   staff: ["admin", "staff"] as const,
   attendance: ["admin", "attendance"] as const,
+  employeeAttendance: ["admin", "employee_attendance"] as const,
   feeTypes: ["admin", "fee_types"] as const,
   feePayments: ["admin", "fee_payments"] as const,
   salary: ["admin", "salary_payments"] as const,
