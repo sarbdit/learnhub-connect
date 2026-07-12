@@ -1312,6 +1312,14 @@ export const translations: Record<Lang, Dict> = {
     "att.allSections": "All sections",
     "att.pickClass": "Select a class to mark attendance",
 
+    // employee attendance (eatt.*)
+    "eatt.title": "Teacher/Staff Attendance",
+    "eatt.desc": "Mark daily attendance for teachers and staff",
+    "eatt.teachers": "Teachers",
+    "eatt.staff": "Staff",
+    "eatt.noEmployees": "No records",
+    "eatt.markAllPresent": "Mark all present",
+
     // finance (fin.*)
     "fin.fees": "Fees",
     "fin.feesDesc": "Manage fee items and collect student fees",
