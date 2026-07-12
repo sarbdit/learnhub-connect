@@ -113,6 +113,9 @@ export function StudentDialog({ open, onOpenChange, student, classes, sections, 
 
   const set = (k: keyof FormState, v: string) => setForm((p) => ({ ...p, [k]: v }));
 
+  const { data: groups = [] } = useGroups();
+  const { data: shifts = [] } = useShifts();
+
   const classOptions = classes.map((c) => ({
     value: c.id,
     label: (lang === "bn" ? c.name_bn : c.name) || c.name,
@@ -124,6 +127,14 @@ export function StudentDialog({ open, onOpenChange, student, classes, sections, 
         .map((s) => ({ value: s.id, label: s.name })),
     [sections, form.class_id],
   );
+  const groupOptions = groups.map((g) => ({
+    value: g.id,
+    label: (lang === "bn" ? g.name_bn : g.name) || g.name,
+  }));
+  const shiftOptions = shifts.map((s) => ({
+    value: s.id,
+    label: (lang === "bn" ? s.name_bn : s.name) || s.name,
+  }));
 
   const handleSave = async () => {
     if (!form.full_name.trim()) {
