@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useApp } from "@/lib/app-settings";
 import type { ClassRow, SectionRow, StudentRow } from "@/lib/admin-data";
+import { useGroups, useShifts } from "@/lib/admin-data";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -37,6 +38,8 @@ type FormState = {
   religion: string;
   class_id: string;
   section_id: string;
+  group_id: string;
+  shift_id: string;
   admission_date: string;
   phone: string;
   email: string;
@@ -59,6 +62,8 @@ const empty = (): FormState => ({
   religion: "",
   class_id: "",
   section_id: "",
+  group_id: "",
+  shift_id: "",
   admission_date: new Date().toISOString().slice(0, 10),
   phone: "",
   email: "",
@@ -89,6 +94,8 @@ export function StudentDialog({ open, onOpenChange, student, classes, sections, 
         religion: student.religion ?? "",
         class_id: student.class_id ?? "",
         section_id: student.section_id ?? "",
+        group_id: student.group_id ?? "",
+        shift_id: student.shift_id ?? "",
         admission_date: student.admission_date ?? new Date().toISOString().slice(0, 10),
         phone: student.phone ?? "",
         email: student.email ?? "",
@@ -106,6 +113,9 @@ export function StudentDialog({ open, onOpenChange, student, classes, sections, 
 
   const set = (k: keyof FormState, v: string) => setForm((p) => ({ ...p, [k]: v }));
 
+  const { data: groups = [] } = useGroups();
+  const { data: shifts = [] } = useShifts();
+
   const classOptions = classes.map((c) => ({
     value: c.id,
     label: (lang === "bn" ? c.name_bn : c.name) || c.name,
@@ -117,6 +127,14 @@ export function StudentDialog({ open, onOpenChange, student, classes, sections, 
         .map((s) => ({ value: s.id, label: s.name })),
     [sections, form.class_id],
   );
+  const groupOptions = groups.map((g) => ({
+    value: g.id,
+    label: (lang === "bn" ? g.name_bn : g.name) || g.name,
+  }));
+  const shiftOptions = shifts.map((s) => ({
+    value: s.id,
+    label: (lang === "bn" ? s.name_bn : s.name) || s.name,
+  }));
 
   const handleSave = async () => {
     if (!form.full_name.trim()) {
@@ -135,6 +153,8 @@ export function StudentDialog({ open, onOpenChange, student, classes, sections, 
       religion: form.religion || null,
       class_id: form.class_id || null,
       section_id: form.section_id || null,
+      group_id: form.group_id || null,
+      shift_id: form.shift_id || null,
       admission_date: form.admission_date || new Date().toISOString().slice(0, 10),
       phone: form.phone || null,
       email: form.email || null,
@@ -190,6 +210,21 @@ export function StudentDialog({ open, onOpenChange, student, classes, sections, 
             options={sectionOptions}
             placeholder={t("am.selectSection")}
           />
+          <SelectField
+            label={t("ac.group")}
+            value={form.group_id}
+            onChange={(v) => set("group_id", v)}
+            options={groupOptions}
+            placeholder={t("ac.selectGroup")}
+          />
+          <SelectField
+            label={t("ac.shift")}
+            value={form.shift_id}
+            onChange={(v) => set("shift_id", v)}
+            options={shiftOptions}
+            placeholder={t("ac.selectShift")}
+          />
+
           <SelectField
             label={t("am.gender")}
             value={form.gender}
