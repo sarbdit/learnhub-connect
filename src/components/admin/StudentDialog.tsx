@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useApp } from "@/lib/app-settings";
-import type { ClassRow, SectionRow, StudentRow } from "@/lib/admin-data";
+import type { ClassRow, GroupRow, SectionRow, ShiftRow, StudentRow } from "@/lib/admin-data";
+import { useGroups, useShifts } from "@/lib/admin-data";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
