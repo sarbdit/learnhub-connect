@@ -211,6 +211,21 @@ export function StudentDialog({ open, onOpenChange, student, classes, sections, 
             placeholder={t("am.selectSection")}
           />
           <SelectField
+            label={t("ac.group")}
+            value={form.group_id}
+            onChange={(v) => set("group_id", v)}
+            options={groupOptions}
+            placeholder={t("ac.selectGroup")}
+          />
+          <SelectField
+            label={t("ac.shift")}
+            value={form.shift_id}
+            onChange={(v) => set("shift_id", v)}
+            options={shiftOptions}
+            placeholder={t("ac.selectShift")}
+          />
+
+          <SelectField
             label={t("am.gender")}
             value={form.gender}
             onChange={(v) => set("gender", v)}
