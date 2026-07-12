@@ -31,6 +31,7 @@ import { Route as AuthenticatedAdminMarksRouteImport } from './routes/_authentic
 import { Route as AuthenticatedAdminIdcardsRouteImport } from './routes/_authenticated/admin.idcards'
 import { Route as AuthenticatedAdminFeesRouteImport } from './routes/_authenticated/admin.fees'
 import { Route as AuthenticatedAdminExamsRouteImport } from './routes/_authenticated/admin.exams'
+import { Route as AuthenticatedAdminEmployeeAttendanceRouteImport } from './routes/_authenticated/admin.employee-attendance'
 import { Route as AuthenticatedAdminDocumentsRouteImport } from './routes/_authenticated/admin.documents'
 import { Route as AuthenticatedAdminAttendanceRouteImport } from './routes/_authenticated/admin.attendance'
 import { Route as AuthenticatedAdminAdmissionsRouteImport } from './routes/_authenticated/admin.admissions'
@@ -157,6 +158,12 @@ const AuthenticatedAdminExamsRoute = AuthenticatedAdminExamsRouteImport.update({
   path: '/exams',
   getParentRoute: () => AuthenticatedAdminRoute,
 } as any)
+const AuthenticatedAdminEmployeeAttendanceRoute =
+  AuthenticatedAdminEmployeeAttendanceRouteImport.update({
+    id: '/employee-attendance',
+    path: '/employee-attendance',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminDocumentsRoute =
   AuthenticatedAdminDocumentsRouteImport.update({
     id: '/documents',
@@ -206,6 +213,7 @@ export interface FileRoutesByFullPath {
   '/admin/admissions': typeof AuthenticatedAdminAdmissionsRoute
   '/admin/attendance': typeof AuthenticatedAdminAttendanceRoute
   '/admin/documents': typeof AuthenticatedAdminDocumentsRoute
+  '/admin/employee-attendance': typeof AuthenticatedAdminEmployeeAttendanceRoute
   '/admin/exams': typeof AuthenticatedAdminExamsRoute
   '/admin/fees': typeof AuthenticatedAdminFeesRoute
   '/admin/idcards': typeof AuthenticatedAdminIdcardsRoute
@@ -234,6 +242,7 @@ export interface FileRoutesByTo {
   '/admin/admissions': typeof AuthenticatedAdminAdmissionsRoute
   '/admin/attendance': typeof AuthenticatedAdminAttendanceRoute
   '/admin/documents': typeof AuthenticatedAdminDocumentsRoute
+  '/admin/employee-attendance': typeof AuthenticatedAdminEmployeeAttendanceRoute
   '/admin/exams': typeof AuthenticatedAdminExamsRoute
   '/admin/fees': typeof AuthenticatedAdminFeesRoute
   '/admin/idcards': typeof AuthenticatedAdminIdcardsRoute
@@ -265,6 +274,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/admissions': typeof AuthenticatedAdminAdmissionsRoute
   '/_authenticated/admin/attendance': typeof AuthenticatedAdminAttendanceRoute
   '/_authenticated/admin/documents': typeof AuthenticatedAdminDocumentsRoute
+  '/_authenticated/admin/employee-attendance': typeof AuthenticatedAdminEmployeeAttendanceRoute
   '/_authenticated/admin/exams': typeof AuthenticatedAdminExamsRoute
   '/_authenticated/admin/fees': typeof AuthenticatedAdminFeesRoute
   '/_authenticated/admin/idcards': typeof AuthenticatedAdminIdcardsRoute
@@ -296,6 +306,7 @@ export interface FileRouteTypes {
     | '/admin/admissions'
     | '/admin/attendance'
     | '/admin/documents'
+    | '/admin/employee-attendance'
     | '/admin/exams'
     | '/admin/fees'
     | '/admin/idcards'
@@ -324,6 +335,7 @@ export interface FileRouteTypes {
     | '/admin/admissions'
     | '/admin/attendance'
     | '/admin/documents'
+    | '/admin/employee-attendance'
     | '/admin/exams'
     | '/admin/fees'
     | '/admin/idcards'
@@ -354,6 +366,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/admissions'
     | '/_authenticated/admin/attendance'
     | '/_authenticated/admin/documents'
+    | '/_authenticated/admin/employee-attendance'
     | '/_authenticated/admin/exams'
     | '/_authenticated/admin/fees'
     | '/_authenticated/admin/idcards'
@@ -535,6 +548,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminExamsRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/employee-attendance': {
+      id: '/_authenticated/admin/employee-attendance'
+      path: '/employee-attendance'
+      fullPath: '/admin/employee-attendance'
+      preLoaderRoute: typeof AuthenticatedAdminEmployeeAttendanceRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/documents': {
       id: '/_authenticated/admin/documents'
       path: '/documents'
@@ -586,6 +606,7 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminAdmissionsRoute: typeof AuthenticatedAdminAdmissionsRoute
   AuthenticatedAdminAttendanceRoute: typeof AuthenticatedAdminAttendanceRoute
   AuthenticatedAdminDocumentsRoute: typeof AuthenticatedAdminDocumentsRoute
+  AuthenticatedAdminEmployeeAttendanceRoute: typeof AuthenticatedAdminEmployeeAttendanceRoute
   AuthenticatedAdminExamsRoute: typeof AuthenticatedAdminExamsRoute
   AuthenticatedAdminFeesRoute: typeof AuthenticatedAdminFeesRoute
   AuthenticatedAdminIdcardsRoute: typeof AuthenticatedAdminIdcardsRoute
@@ -609,6 +630,8 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminAdmissionsRoute: AuthenticatedAdminAdmissionsRoute,
   AuthenticatedAdminAttendanceRoute: AuthenticatedAdminAttendanceRoute,
   AuthenticatedAdminDocumentsRoute: AuthenticatedAdminDocumentsRoute,
+  AuthenticatedAdminEmployeeAttendanceRoute:
+    AuthenticatedAdminEmployeeAttendanceRoute,
   AuthenticatedAdminExamsRoute: AuthenticatedAdminExamsRoute,
   AuthenticatedAdminFeesRoute: AuthenticatedAdminFeesRoute,
   AuthenticatedAdminIdcardsRoute: AuthenticatedAdminIdcardsRoute,
