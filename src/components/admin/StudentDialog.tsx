@@ -38,6 +38,8 @@ type FormState = {
   religion: string;
   class_id: string;
   section_id: string;
+  group_id: string;
+  shift_id: string;
   admission_date: string;
   phone: string;
   email: string;
