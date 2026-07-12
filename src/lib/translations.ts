@@ -467,6 +467,14 @@ export const translations: Record<Lang, Dict> = {
     "att.allSections": "সব শাখা",
     "att.pickClass": "উপস্থিতি নিতে একটি শ্রেণি নির্বাচন করুন",
 
+    // employee attendance (eatt.*)
+    "eatt.title": "শিক্ষক/স্টাফ উপস্থিতি",
+    "eatt.desc": "শিক্ষক ও কর্মচারীদের দৈনিক উপস্থিতি চিহ্নিত করুন",
+    "eatt.teachers": "শিক্ষক",
+    "eatt.staff": "কর্মচারী",
+    "eatt.noEmployees": "কোনো তথ্য নেই",
+    "eatt.markAllPresent": "সবাইকে উপস্থিত করুন",
+
     // finance (fin.*)
     "fin.fees": "ফি",
     "fin.feesDesc": "ফি আইটেম পরিচালনা ও শিক্ষার্থীর ফি সংগ্রহ করুন",
