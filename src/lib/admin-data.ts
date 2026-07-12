@@ -9,6 +9,7 @@ export type StudentRow = Tables<"students">;
 export type TeacherRow = Tables<"teachers">;
 export type StaffRow = Tables<"staff">;
 export type AttendanceRow = Tables<"attendance">;
+export type EmployeeAttendanceRow = Tables<"employee_attendance">;
 export type FeeTypeRow = Tables<"fee_types">;
 export type FeePaymentRow = Tables<"fee_payments">;
 export type SalaryPaymentRow = Tables<"salary_payments">;
@@ -33,6 +34,7 @@ export const adminKeys = {
   teachers: ["admin", "teachers"] as const,
   staff: ["admin", "staff"] as const,
   attendance: ["admin", "attendance"] as const,
+  employeeAttendance: ["admin", "employee_attendance"] as const,
   feeTypes: ["admin", "fee_types"] as const,
   feePayments: ["admin", "fee_payments"] as const,
   salary: ["admin", "salary_payments"] as const,
@@ -202,6 +204,21 @@ export function useAttendanceByDate(date: string) {
         .eq("date", date);
       if (error) throw error;
       return data as AttendanceRow[];
+    },
+    enabled: !!date,
+  });
+}
+
+export function useEmployeeAttendanceByDate(date: string) {
+  return useQuery({
+    queryKey: [...adminKeys.employeeAttendance, date],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("employee_attendance")
+        .select("*")
+        .eq("date", date);
+      if (error) throw error;
+      return data as EmployeeAttendanceRow[];
     },
     enabled: !!date,
   });
