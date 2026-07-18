@@ -80,11 +80,14 @@ function EmployeeAttendancePage() {
     setMarks(next);
   };
 
-  const handleSave = async () => {
-    if (roster.length === 0) {
-      toast.error(t("eatt.noEmployees"));
-      return;
-    }
+  const [confirmOpen, setConfirmOpen] = useState(false);
+
+  const rosterExistingCount = useMemo(
+    () => existing.filter((e) => e.employee_type === kind && roster.some((r) => r.id === e.employee_id)).length,
+    [existing, roster, kind],
+  );
+
+  const performSave = async () => {
     setBusy(true);
     const rows = roster.map((r) => ({
       employee_id: r.id,
@@ -104,6 +107,19 @@ function EmployeeAttendancePage() {
     toast.success(t("att.saved"));
     invalidate([...adminKeys.employeeAttendance, date]);
   };
+
+  const handleSave = () => {
+    if (roster.length === 0) {
+      toast.error(t("eatt.noEmployees"));
+      return;
+    }
+    if (rosterExistingCount > 0) {
+      setConfirmOpen(true);
+      return;
+    }
+    void performSave();
+  };
+
 
   const summary = useMemo(() => {
     const s = { present: 0, absent: 0, late: 0, leave: 0 };
