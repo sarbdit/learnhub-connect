@@ -19,6 +19,16 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 export const Route = createFileRoute("/_authenticated/admin/employee-attendance")({
   component: EmployeeAttendancePage,
@@ -70,11 +80,14 @@ function EmployeeAttendancePage() {
     setMarks(next);
   };
 
-  const handleSave = async () => {
-    if (roster.length === 0) {
-      toast.error(t("eatt.noEmployees"));
-      return;
-    }
+  const [confirmOpen, setConfirmOpen] = useState(false);
+
+  const rosterExistingCount = useMemo(
+    () => existing.filter((e) => e.employee_type === kind && roster.some((r) => r.id === e.employee_id)).length,
+    [existing, roster, kind],
+  );
+
+  const performSave = async () => {
     setBusy(true);
     const rows = roster.map((r) => ({
       employee_id: r.id,
@@ -94,6 +107,19 @@ function EmployeeAttendancePage() {
     toast.success(t("att.saved"));
     invalidate([...adminKeys.employeeAttendance, date]);
   };
+
+  const handleSave = () => {
+    if (roster.length === 0) {
+      toast.error(t("eatt.noEmployees"));
+      return;
+    }
+    if (rosterExistingCount > 0) {
+      setConfirmOpen(true);
+      return;
+    }
+    void performSave();
+  };
+
 
   const summary = useMemo(() => {
     const s = { present: 0, absent: 0, late: 0, leave: 0 };
@@ -140,11 +166,33 @@ function EmployeeAttendancePage() {
         </div>
       )}
 
+      {rosterExistingCount > 0 && (
+        <div className="mb-3 rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-2 text-sm text-amber-700 dark:text-amber-300">
+          ⚠ {t("eatt.existingWarn").replace("{n}", String(rosterExistingCount))}
+        </div>
+      )}
+
       <div className="mb-4 flex justify-end">
-        <Button onClick={() => void handleSave()} disabled={busy || roster.length === 0}>
+        <Button onClick={handleSave} disabled={busy || roster.length === 0}>
           <Save className="h-4 w-4" /> {busy ? t("am.saving") : t("att.save")}
         </Button>
       </div>
+
+      <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("eatt.overwriteTitle")}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t("eatt.overwriteDesc").replace("{n}", String(rosterExistingCount)).replace("{date}", date)}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("am.cancel")}</AlertDialogCancel>
+            <AlertDialogAction onClick={() => void performSave()}>{t("att.save")}</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
 
       <div className="rounded-2xl border border-border bg-card shadow-card">
         {roster.length === 0 ? (
