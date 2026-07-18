@@ -108,6 +108,7 @@ function EmployeeAttendancePage() {
     }
     toast.success(t("att.saved"));
     invalidate([...adminKeys.employeeAttendance, date]);
+    invalidate(["admin", "employee_attendance_audit", date]);
   };
 
   const handleSave = () => {
