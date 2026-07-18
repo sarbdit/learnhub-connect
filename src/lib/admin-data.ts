@@ -225,6 +225,23 @@ export function useEmployeeAttendanceByDate(date: string) {
   });
 }
 
+export function useEmployeeAttendanceAudit(date: string) {
+  return useQuery({
+    queryKey: ["admin", "employee_attendance_audit", date],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("employee_attendance_audit")
+        .select("*")
+        .eq("date", date)
+        .order("changed_at", { ascending: false })
+        .limit(200);
+      if (error) throw error;
+      return data as EmployeeAttendanceAuditRow[];
+    },
+    enabled: !!date,
+  });
+}
+
 
 
 export function useExams() {
