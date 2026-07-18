@@ -1332,6 +1332,13 @@ export const translations: Record<Lang, Dict> = {
     "eatt.existingWarn": "{n} employees already have attendance saved for this date — saving will update those entries.",
     "eatt.overwriteTitle": "Update existing attendance?",
     "eatt.overwriteDesc": "{n} employees already have attendance saved on {date}. Continuing will replace those entries with the current selections.",
+    "eatt.auditTitle": "Change audit log",
+    "eatt.auditEmpty": "No changes recorded for this date",
+    "eatt.auditWhen": "When",
+    "eatt.auditWho": "Changed by",
+    "eatt.auditEmployee": "Employee",
+    "eatt.auditAction": "Action",
+    "eatt.auditChange": "Change",
 
     // finance (fin.*)
     "fin.fees": "Fees",
