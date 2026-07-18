@@ -166,11 +166,33 @@ function EmployeeAttendancePage() {
         </div>
       )}
 
+      {rosterExistingCount > 0 && (
+        <div className="mb-3 rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-2 text-sm text-amber-700 dark:text-amber-300">
+          ⚠ {t("eatt.existingWarn").replace("{n}", String(rosterExistingCount))}
+        </div>
+      )}
+
       <div className="mb-4 flex justify-end">
-        <Button onClick={() => void handleSave()} disabled={busy || roster.length === 0}>
+        <Button onClick={handleSave} disabled={busy || roster.length === 0}>
           <Save className="h-4 w-4" /> {busy ? t("am.saving") : t("att.save")}
         </Button>
       </div>
+
+      <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("eatt.overwriteTitle")}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t("eatt.overwriteDesc").replace("{n}", String(rosterExistingCount)).replace("{date}", date)}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("am.cancel")}</AlertDialogCancel>
+            <AlertDialogAction onClick={() => void performSave()}>{t("att.save")}</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
 
       <div className="rounded-2xl border border-border bg-card shadow-card">
         {roster.length === 0 ? (
