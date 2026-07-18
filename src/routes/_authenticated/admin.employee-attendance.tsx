@@ -59,6 +59,7 @@ function EmployeeAttendancePage() {
   const [busy, setBusy] = useState(false);
 
   const { data: existing = [] } = useEmployeeAttendanceByDate(date);
+  const { data: auditLog = [] } = useEmployeeAttendanceAudit(date);
 
   const roster = useMemo(
     () => ((kind === "teacher" ? teachers : staff) as (TeacherRow | StaffRow)[]).filter((r) => r.status === "active"),
