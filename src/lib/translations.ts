@@ -474,6 +474,9 @@ export const translations: Record<Lang, Dict> = {
     "eatt.staff": "কর্মচারী",
     "eatt.noEmployees": "কোনো তথ্য নেই",
     "eatt.markAllPresent": "সবাইকে উপস্থিত করুন",
+    "eatt.existingWarn": "এই তারিখে ইতোমধ্যে {n} জনের উপস্থিতি রেকর্ড রয়েছে — সংরক্ষণ করলে সেগুলো আপডেট হবে।",
+    "eatt.overwriteTitle": "বিদ্যমান উপস্থিতি আপডেট করবেন?",
+    "eatt.overwriteDesc": "{date} তারিখে {n} জনের উপস্থিতি ইতোমধ্যে সংরক্ষিত আছে। এগিয়ে গেলে বর্তমান নির্বাচনগুলো দিয়ে সেগুলো প্রতিস্থাপিত হবে।",
 
     // finance (fin.*)
     "fin.fees": "ফি",
