@@ -477,6 +477,13 @@ export const translations: Record<Lang, Dict> = {
     "eatt.existingWarn": "এই তারিখে ইতোমধ্যে {n} জনের উপস্থিতি রেকর্ড রয়েছে — সংরক্ষণ করলে সেগুলো আপডেট হবে।",
     "eatt.overwriteTitle": "বিদ্যমান উপস্থিতি আপডেট করবেন?",
     "eatt.overwriteDesc": "{date} তারিখে {n} জনের উপস্থিতি ইতোমধ্যে সংরক্ষিত আছে। এগিয়ে গেলে বর্তমান নির্বাচনগুলো দিয়ে সেগুলো প্রতিস্থাপিত হবে।",
+    "eatt.auditTitle": "পরিবর্তনের অডিট লগ",
+    "eatt.auditEmpty": "এই তারিখে কোনো পরিবর্তন রেকর্ড নেই",
+    "eatt.auditWhen": "সময়",
+    "eatt.auditWho": "পরিবর্তনকারী",
+    "eatt.auditEmployee": "শিক্ষক/কর্মচারী",
+    "eatt.auditAction": "ধরন",
+    "eatt.auditChange": "পরিবর্তন",
 
     // finance (fin.*)
     "fin.fees": "ফি",
@@ -1325,6 +1332,13 @@ export const translations: Record<Lang, Dict> = {
     "eatt.existingWarn": "{n} employees already have attendance saved for this date — saving will update those entries.",
     "eatt.overwriteTitle": "Update existing attendance?",
     "eatt.overwriteDesc": "{n} employees already have attendance saved on {date}. Continuing will replace those entries with the current selections.",
+    "eatt.auditTitle": "Change audit log",
+    "eatt.auditEmpty": "No changes recorded for this date",
+    "eatt.auditWhen": "When",
+    "eatt.auditWho": "Changed by",
+    "eatt.auditEmployee": "Employee",
+    "eatt.auditAction": "Action",
+    "eatt.auditChange": "Change",
 
     // finance (fin.*)
     "fin.fees": "Fees",

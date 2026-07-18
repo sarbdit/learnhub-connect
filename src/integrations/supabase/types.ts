@@ -225,6 +225,45 @@ export type Database = {
         }
         Relationships: []
       }
+      employee_attendance_audit: {
+        Row: {
+          action: string
+          attendance_id: string | null
+          changed_at: string
+          changed_by: string | null
+          date: string
+          employee_id: string
+          employee_type: string
+          id: string
+          new_status: string | null
+          old_status: string | null
+        }
+        Insert: {
+          action: string
+          attendance_id?: string | null
+          changed_at?: string
+          changed_by?: string | null
+          date: string
+          employee_id: string
+          employee_type: string
+          id?: string
+          new_status?: string | null
+          old_status?: string | null
+        }
+        Update: {
+          action?: string
+          attendance_id?: string | null
+          changed_at?: string
+          changed_by?: string | null
+          date?: string
+          employee_id?: string
+          employee_type?: string
+          id?: string
+          new_status?: string | null
+          old_status?: string | null
+        }
+        Relationships: []
+      }
       exam_results: {
         Row: {
           created_at: string

@@ -10,6 +10,7 @@ export type TeacherRow = Tables<"teachers">;
 export type StaffRow = Tables<"staff">;
 export type AttendanceRow = Tables<"attendance">;
 export type EmployeeAttendanceRow = Tables<"employee_attendance">;
+export type EmployeeAttendanceAuditRow = Tables<"employee_attendance_audit">;
 export type FeeTypeRow = Tables<"fee_types">;
 export type FeePaymentRow = Tables<"fee_payments">;
 export type SalaryPaymentRow = Tables<"salary_payments">;
@@ -219,6 +220,23 @@ export function useEmployeeAttendanceByDate(date: string) {
         .eq("date", date);
       if (error) throw error;
       return data as EmployeeAttendanceRow[];
+    },
+    enabled: !!date,
+  });
+}
+
+export function useEmployeeAttendanceAudit(date: string) {
+  return useQuery({
+    queryKey: ["admin", "employee_attendance_audit", date],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("employee_attendance_audit")
+        .select("*")
+        .eq("date", date)
+        .order("changed_at", { ascending: false })
+        .limit(200);
+      if (error) throw error;
+      return data as EmployeeAttendanceAuditRow[];
     },
     enabled: !!date,
   });

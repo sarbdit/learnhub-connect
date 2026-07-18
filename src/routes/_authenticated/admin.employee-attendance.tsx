@@ -10,6 +10,7 @@ import {
   useTeachers,
   useStaff,
   useEmployeeAttendanceByDate,
+  useEmployeeAttendanceAudit,
   useInvalidateAdmin,
   adminKeys,
   type TeacherRow,
@@ -58,6 +59,7 @@ function EmployeeAttendancePage() {
   const [busy, setBusy] = useState(false);
 
   const { data: existing = [] } = useEmployeeAttendanceByDate(date);
+  const { data: auditLog = [] } = useEmployeeAttendanceAudit(date);
 
   const roster = useMemo(
     () => ((kind === "teacher" ? teachers : staff) as (TeacherRow | StaffRow)[]).filter((r) => r.status === "active"),
@@ -106,6 +108,7 @@ function EmployeeAttendancePage() {
     }
     toast.success(t("att.saved"));
     invalidate([...adminKeys.employeeAttendance, date]);
+    invalidate(["admin", "employee_attendance_audit", date]);
   };
 
   const handleSave = () => {
@@ -230,6 +233,103 @@ function EmployeeAttendancePage() {
           </ul>
         )}
       </div>
+
+      <AuditLogSection date={date} log={auditLog} teachers={teachers} staff={staff} />
+    </div>
+  );
+}
+
+function AuditLogSection({
+  date,
+  log,
+  teachers,
+  staff,
+}: {
+  date: string;
+  log: import("@/lib/admin-data").EmployeeAttendanceAuditRow[];
+  teachers: TeacherRow[];
+  staff: StaffRow[];
+}) {
+  const { t } = useApp();
+  const localized = useLocalized();
+  const [profiles, setProfiles] = useState<Record<string, string>>({});
+
+  const userIds = useMemo(
+    () => Array.from(new Set(log.map((l) => l.changed_by).filter(Boolean) as string[])),
+    [log],
+  );
+
+  useEffect(() => {
+    if (userIds.length === 0) {
+      setProfiles({});
+      return;
+    }
+    let cancelled = false;
+    void (async () => {
+      const { data } = await supabase.from("profiles").select("id, full_name").in("id", userIds);
+      if (cancelled) return;
+      const map: Record<string, string> = {};
+      for (const p of (data ?? []) as { id: string; full_name: string | null }[]) {
+        map[p.id] = p.full_name || p.id.slice(0, 8);
+      }
+      setProfiles(map);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [userIds]);
+
+  const empName = (id: string) => {
+    const e = teachers.find((x) => x.id === id) ?? staff.find((x) => x.id === id);
+    return e ? localized(e, "full_name") || e.full_name : id.slice(0, 8);
+  };
+
+  return (
+    <div className="mt-8 rounded-2xl border border-border bg-card shadow-card">
+      <div className="border-b border-border px-5 py-3 font-semibold">
+        {t("eatt.auditTitle")} · {date}
+      </div>
+      {log.length === 0 ? (
+        <p className="py-8 text-center text-sm text-muted-foreground">{t("eatt.auditEmpty")}</p>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead className="bg-muted/40 text-left text-xs uppercase text-muted-foreground">
+              <tr>
+                <th className="px-4 py-2">{t("eatt.auditWhen")}</th>
+                <th className="px-4 py-2">{t("eatt.auditWho")}</th>
+                <th className="px-4 py-2">{t("eatt.auditEmployee")}</th>
+                <th className="px-4 py-2">{t("eatt.auditAction")}</th>
+                <th className="px-4 py-2">{t("eatt.auditChange")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {log.map((row) => (
+                <tr key={row.id} className="border-t border-border">
+                  <td className="whitespace-nowrap px-4 py-2 text-muted-foreground">
+                    {new Date(row.changed_at).toLocaleString()}
+                  </td>
+                  <td className="px-4 py-2">{row.changed_by ? profiles[row.changed_by] ?? "…" : "—"}</td>
+                  <td className="px-4 py-2">
+                    {empName(row.employee_id)}
+                    <span className="ml-1 text-xs text-muted-foreground">({row.employee_type})</span>
+                  </td>
+                  <td className="px-4 py-2">
+                    <span className="rounded bg-muted px-2 py-0.5 text-xs font-semibold uppercase">
+                      {row.action}
+                    </span>
+                  </td>
+                  <td className="px-4 py-2 text-muted-foreground">
+                    {row.old_status ? t(`att.${row.old_status}`) : "—"}
+                    {" → "}
+                    {row.new_status ? t(`att.${row.new_status}`) : "—"}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 }
