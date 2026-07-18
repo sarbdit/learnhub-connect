@@ -1322,6 +1322,9 @@ export const translations: Record<Lang, Dict> = {
     "eatt.staff": "Staff",
     "eatt.noEmployees": "No records",
     "eatt.markAllPresent": "Mark all present",
+    "eatt.existingWarn": "{n} employees already have attendance saved for this date — saving will update those entries.",
+    "eatt.overwriteTitle": "Update existing attendance?",
+    "eatt.overwriteDesc": "{n} employees already have attendance saved on {date}. Continuing will replace those entries with the current selections.",
 
     // finance (fin.*)
     "fin.fees": "Fees",
