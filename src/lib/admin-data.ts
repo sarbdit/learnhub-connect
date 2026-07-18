@@ -10,6 +10,7 @@ export type TeacherRow = Tables<"teachers">;
 export type StaffRow = Tables<"staff">;
 export type AttendanceRow = Tables<"attendance">;
 export type EmployeeAttendanceRow = Tables<"employee_attendance">;
+export type EmployeeAttendanceAuditRow = Tables<"employee_attendance_audit">;
 export type FeeTypeRow = Tables<"fee_types">;
 export type FeePaymentRow = Tables<"fee_payments">;
 export type SalaryPaymentRow = Tables<"salary_payments">;
