@@ -26,6 +26,8 @@ import {
   Settings,
   Globe,
   Printer,
+  LifeBuoy,
+  History,
 
 
 } from "lucide-react";
@@ -59,6 +61,8 @@ const NAV = [
   { to: "/admin/reports", key: "rp.title", icon: FileDown, exact: false, perm: "manage" },
   { to: "/admin/documents", key: "doc.nav", icon: Printer, exact: false, perm: "manage" },
   { to: "/admin/website", key: "wc.title", icon: Globe, exact: false, perm: "manage" },
+  { to: "/admin/complaints", key: "cp.title", icon: LifeBuoy, exact: false, perm: "manage" },
+  { to: "/admin/activity", key: "al.title", icon: History, exact: false, perm: "manage" },
   { to: "/admin/settings", key: "st.title", icon: Settings, exact: false, perm: "manage" },
 ] as const satisfies readonly {
   to: string;

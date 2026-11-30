@@ -1,4 +1,10 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
+import { toast } from "sonner";
+import { useMyComplaints, complaintKeys, COMPLAINT_CATEGORIES } from "@/lib/complaints";
+import { printHtml, esc } from "@/lib/print";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { SelectField } from "@/components/admin/fields";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -9,6 +15,9 @@ import {
   Wallet,
   FileBarChart,
   Bell,
+  LifeBuoy,
+  CalendarDays,
+  Printer,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useApp, useLocalized } from "@/lib/app-settings";
@@ -126,6 +135,65 @@ function PortalPage() {
     },
   });
 
+  const { data: routine = [] } = useQuery({
+    queryKey: ["portal", "routine", student?.class_id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("routine_slots")
+        .select("*, subjects(name, name_bn), teachers(full_name, full_name_bn)")
+        .eq("class_id", student!.class_id!)
+        .order("day_of_week")
+        .order("period_no");
+      if (error) throw error;
+      return data ?? [];
+    },
+    enabled: !!student?.class_id,
+  });
+
+  const { data: myComplaints = [] } = useMyComplaints(user?.id);
+  const [cSubject, setCSubject] = useState("");
+  const [cMessage, setCMessage] = useState("");
+  const [cCategory, setCCategory] = useState("general");
+  const [cBusy, setCBusy] = useState(false);
+  const submitComplaint = async () => {
+    if (!cSubject.trim() || !cMessage.trim()) return toast.error(t("cp.required"));
+    setCBusy(true);
+    const { error } = await supabase.from("complaints").insert({
+      subject: cSubject.trim(),
+      message: cMessage.trim(),
+      category: cCategory,
+      student_id: student?.id ?? null,
+      created_by: user!.id,
+    });
+    setCBusy(false);
+    if (error) return toast.error(t("am.error"), { description: error.message });
+    toast.success(t("cp.submitted"));
+    setCSubject("");
+    setCMessage("");
+    queryClient.invalidateQueries({ queryKey: complaintKeys.mine });
+  };
+
+  const printReceipt = (f: (typeof fees)[number]) => {
+    const amount = Number(f.amount) || 0;
+    const discount = Number(f.discount) || 0;
+    const paid = Number(f.paid_amount) || 0;
+    const due = Math.max(0, amount - discount - paid);
+    const body = `<div class="card">
+      <div class="head"><div class="logo-fallback">${esc(instName.charAt(0))}</div><div><h1>${esc(instName)}</h1>${institution?.address ? `<p>${esc(institution.address)}</p>` : ""}</div></div>
+      <div class="doc-title">${esc(t("fin.receipt"))}</div>
+      <div class="meta"><span><b>${esc(t("fin.receiptNo"))}:</b> ${esc(f.receipt_no || "—")}</span><span><b>${esc(t("fin.paymentDate"))}:</b> ${esc(f.payment_date)}</span></div>
+      <div class="meta"><span><b>${esc(t("fin.student"))}:</b> ${esc(student?.full_name)} ${student?.student_code ? `(${esc(student.student_code)})` : ""}</span></div>
+      <table><thead><tr><th>${esc(t("fin.title"))}</th><th>${esc(t("fin.month"))}</th><th class="num">${esc(t("fin.amount"))}</th></tr></thead>
+      <tbody><tr><td>${esc(f.title)}</td><td>${esc(f.month || "—")}</td><td class="num">${esc(formatMoney(amount))}</td></tr></tbody></table>
+      <div class="totals">${discount > 0 ? `<div class="row"><span>${esc(t("fin.discount"))}</span><span>- ${esc(formatMoney(discount))}</span></div>` : ""}
+      <div class="row grand"><span>${esc(t("fin.paidAmount"))}</span><span>${esc(formatMoney(paid))}</span></div>
+      ${due > 0 ? `<div class="row"><span>${esc(t("fin.due"))}</span><span>${esc(formatMoney(due))}</span></div>` : ""}</div>
+      <div class="foot">Made by Alpha Tech · sarbd.com · Hotline: 01612418485</div></div>`;
+    printHtml(`${t("fin.receipt")} ${f.receipt_no ?? ""}`, body);
+  };
+
+  const DAY_KEYS = ["ac.d0", "ac.d1", "ac.d2", "ac.d3", "ac.d4", "ac.d5", "ac.d6"];
+
   const attStats = useMemo(() => {
     let present = 0, absent = 0, late = 0;
     for (const a of attendance) {
@@ -205,11 +273,13 @@ function PortalPage() {
             </div>
 
             <Tabs defaultValue="results" className="mt-8">
-              <TabsList>
+              <TabsList className="flex h-auto flex-wrap">
                 <TabsTrigger value="results"><FileBarChart className="h-4 w-4" /> {t("pt.results")}</TabsTrigger>
                 <TabsTrigger value="attendance"><CalendarCheck className="h-4 w-4" /> {t("pt.attendance")}</TabsTrigger>
                 <TabsTrigger value="fees"><Wallet className="h-4 w-4" /> {t("pt.fees")}</TabsTrigger>
                 <TabsTrigger value="notices"><Bell className="h-4 w-4" /> {t("pt.notices")}</TabsTrigger>
+                <TabsTrigger value="routine"><CalendarDays className="h-4 w-4" /> {t("ac.routine")}</TabsTrigger>
+                <TabsTrigger value="support"><LifeBuoy className="h-4 w-4" /> {t("cp.portalTab")}</TabsTrigger>
               </TabsList>
 
               <TabsContent value="results">
@@ -273,6 +343,9 @@ function PortalPage() {
                         </div>
                         <div className="flex items-center gap-3">
                           <span className="font-semibold">{formatMoney(f.paid_amount)}</span>
+                          <Button variant="ghost" size="icon" title={t("fin.printReceipt")} onClick={() => printReceipt(f)}>
+                            <Printer className="h-4 w-4" />
+                          </Button>
                           <Badge variant={f.status === "paid" ? "default" : f.status === "partial" ? "secondary" : "destructive"}>
                             {t(`fin.${f.status}`)}
                           </Badge>
@@ -298,6 +371,49 @@ function PortalPage() {
                       </div>
                     ))
                   )}
+                </div>
+              </TabsContent>
+              <TabsContent value="routine">
+                <div className="divide-y divide-border rounded-2xl border border-border bg-card shadow-card">
+                  {routine.length === 0 ? (
+                    <p className="py-10 text-center text-muted-foreground">{t("am.noData")}</p>
+                  ) : (
+                    routine.map((s) => (
+                      <div key={s.id} className="flex flex-wrap items-center justify-between gap-2 p-4">
+                        <div>
+                          <p className="font-semibold text-foreground">{(lang === "bn" ? s.subjects?.name_bn : s.subjects?.name) || s.subjects?.name || "—"}</p>
+                          <p className="text-sm text-muted-foreground">{(lang === "bn" ? s.teachers?.full_name_bn : s.teachers?.full_name) || s.teachers?.full_name || ""}</p>
+                        </div>
+                        <span className="text-sm font-semibold text-primary">{t(DAY_KEYS[s.day_of_week])} · {s.period_no}{s.start_time ? ` · ${s.start_time}` : ""}</span>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </TabsContent>
+
+              <TabsContent value="support">
+                <div className="rounded-2xl border border-border bg-card p-5 shadow-card">
+                  <h3 className="font-bold text-foreground">{t("cp.new")}</h3>
+                  <div className="mt-3 grid gap-3">
+                    <SelectField label={t("cp.category")} value={cCategory} onChange={setCCategory} options={COMPLAINT_CATEGORIES.map((c) => ({ value: c, label: t(`cp.c_${c}`) }))} />
+                    <Input placeholder={t("cp.subject")} value={cSubject} onChange={(e) => setCSubject(e.target.value)} />
+                    <Textarea rows={4} placeholder={t("cp.message")} value={cMessage} onChange={(e) => setCMessage(e.target.value)} />
+                    <Button onClick={() => void submitComplaint()} disabled={cBusy}>{cBusy ? t("am.saving") : t("common.submit")}</Button>
+                  </div>
+                </div>
+                <div className="mt-4 space-y-3">
+                  {myComplaints.map((c) => (
+                    <div key={c.id} className="rounded-2xl border border-border bg-card p-4 shadow-card">
+                      <div className="flex justify-between gap-2">
+                        <p className="font-semibold text-foreground">{c.subject}</p>
+                        <Badge variant="secondary">{t(`cp.s_${c.status}`)}</Badge>
+                      </div>
+                      <p className="mt-1 text-sm text-muted-foreground">{c.message}</p>
+                      {c.admin_reply && (
+                        <p className="mt-2 rounded-lg bg-muted p-3 text-sm text-foreground"><b>{t("cp.reply")}:</b> {c.admin_reply}</p>
+                      )}
+                    </div>
+                  ))}
                 </div>
               </TabsContent>
             </Tabs>

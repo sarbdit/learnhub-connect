@@ -6,6 +6,7 @@ import { PageHeader } from "@/components/admin/AdminShell";
 import { DeleteButton } from "@/components/admin/DeleteButton";
 import { ClassDialog, SectionDialog, SubjectDialog } from "@/components/admin/AcademicsDialogs";
 import { SubjectPresetDialog } from "@/components/admin/SubjectPresetDialog";
+import { DepartmentDialog } from "@/components/admin/DepartmentDialog";
 import {
   GroupDialog,
   YearDialog,
@@ -25,6 +26,9 @@ import {
   useRoutineSlots,
   useTeacherAssignments,
   useSyllabus,
+  useDepartments,
+  departmentKeys,
+  type DepartmentRow,
   useInvalidateAdmin,
   adminKeys,
   type ClassRow,
@@ -70,6 +74,8 @@ function AcademicsPage() {
   const { data: slots = [], isLoading: slotsLoading } = useRoutineSlots();
   const { data: assignments = [], isLoading: assignmentsLoading } = useTeacherAssignments();
   const { data: syllabus = [], isLoading: syllabusLoading } = useSyllabus();
+  const { data: departments = [], isLoading: depLoading } = useDepartments();
+  const [depDlg, setDepDlg] = useState<{ open: boolean; rec: DepartmentRow | null }>({ open: false, rec: null });
 
   const [classDlg, setClassDlg] = useState<{ open: boolean; rec: ClassRow | null }>({ open: false, rec: null });
   const [sectionDlg, setSectionDlg] = useState<{ open: boolean; rec: SectionRow | null }>({ open: false, rec: null });
@@ -124,6 +130,7 @@ function AcademicsPage() {
           <TabsTrigger value="routine">{t("ac.routine")}</TabsTrigger>
           <TabsTrigger value="assignments">{t("ac.assignments")}</TabsTrigger>
           <TabsTrigger value="syllabus">{t("ac.syllabus")}</TabsTrigger>
+          <TabsTrigger value="departments">{t("dep.title")}</TabsTrigger>
         </TabsList>
 
         {/* Classes */}
@@ -523,7 +530,51 @@ function AcademicsPage() {
             </Table>
           </div>
         </TabsContent>
+        <TabsContent value="departments" className="mt-4">
+          <div className="mb-3 flex justify-end">
+            <Button size="sm" onClick={() => setDepDlg({ open: true, rec: null })}>
+              <Plus className="h-4 w-4" /> {t("dep.add")}
+            </Button>
+          </div>
+          <div className="overflow-x-auto rounded-2xl border border-border bg-card shadow-card">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t("am.name")}</TableHead>
+                  <TableHead>{t("am.nameBn")}</TableHead>
+                  <TableHead>{t("dep.head")}</TableHead>
+                  <TableHead className="text-right">{t("am.actions")}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {departments.length === 0
+                  ? empty(depLoading, 4)
+                  : departments.map((d) => (
+                      <TableRow key={d.id}>
+                        <TableCell className="font-semibold text-foreground">{d.name}</TableCell>
+                        <TableCell>{d.name_bn || "—"}</TableCell>
+                        <TableCell>{d.head_teacher_id ? teacherMap[d.head_teacher_id] : "—"}</TableCell>
+                        <TableCell className="text-right">
+                          <Button variant="ghost" size="icon" onClick={() => setDepDlg({ open: true, rec: d })}>
+                            <Pencil className="h-4 w-4" />
+                          </Button>
+                          <DeleteButton table="departments" id={d.id} onDeleted={() => invalidate(departmentKeys)} />
+                        </TableCell>
+                      </TableRow>
+                    ))}
+              </TableBody>
+            </Table>
+          </div>
+        </TabsContent>
       </Tabs>
+
+      <DepartmentDialog
+        open={depDlg.open}
+        onOpenChange={(v) => setDepDlg((p) => ({ ...p, open: v }))}
+        record={depDlg.rec}
+        teachers={teachers}
+        onSaved={() => invalidate(departmentKeys)}
+      />
 
       <ClassDialog
         open={classDlg.open}

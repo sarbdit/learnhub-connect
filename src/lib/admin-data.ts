@@ -419,3 +419,20 @@ export function useInvalidateAdmin() {
   return (key: readonly unknown[]) => qc.invalidateQueries({ queryKey: [...key] });
 }
 
+
+export type DepartmentRow = Tables<"departments">;
+export const departmentKeys = ["admin", "departments"] as const;
+export function useDepartments() {
+  return useQuery({
+    queryKey: departmentKeys,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("departments")
+        .select("*")
+        .order("sort_order", { ascending: true })
+        .order("name", { ascending: true });
+      if (error) throw error;
+      return data as DepartmentRow[];
+    },
+  });
+}

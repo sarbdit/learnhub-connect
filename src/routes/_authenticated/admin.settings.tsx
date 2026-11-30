@@ -8,6 +8,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { PageHeader } from "@/components/admin/AdminShell";
 import { TextField, SelectField, TextAreaField } from "@/components/admin/fields";
 import { Button } from "@/components/ui/button";
+import { DataBackup } from "@/components/admin/DataBackup";
 
 export const Route = createFileRoute("/_authenticated/admin/settings")({
   component: SettingsPage,
@@ -162,6 +163,8 @@ function SettingsPage() {
             <TextField label={t("st.mapUrl")} value={form.map_embed_url} onChange={(v) => set("map_embed_url", v)} className="sm:col-span-2" />
           </div>
         </section>
+
+        {canManage && <DataBackup />}
 
         {canManage && (
           <div className="flex justify-end">

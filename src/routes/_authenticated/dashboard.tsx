@@ -144,6 +144,16 @@ function Dashboard() {
           </div>
         )}
 
+        {roles.includes("teacher") && (
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-5 shadow-card">
+            <div className="flex items-center gap-3">
+              <ClipboardCheck className="h-6 w-6 text-primary" />
+              <p className="font-bold text-foreground">{t("tp.title")}</p>
+            </div>
+            <Button onClick={() => navigate({ to: "/teacher" })}>{t("tp.open")}</Button>
+          </div>
+        )}
+
         {roles.some((r) => r === "student" || r === "guardian") && (
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-5 shadow-card">
             <div className="flex items-center gap-3">

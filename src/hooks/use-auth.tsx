@@ -7,6 +7,7 @@ import {
 } from "react";
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
+import { logActivity } from "@/lib/activity";
 
 export type AppRole =
   | "super_admin"
@@ -42,7 +43,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, sess) => {
+    const { data: sub } = supabase.auth.onAuthStateChange((event, sess) => {
+      if (event === "SIGNED_IN" && sess?.user) {
+        const k = `sem_login_${sess.user.id}`;
+        // one login-history row per browser session
+        if (!sessionStorage.getItem(k)) {
+          sessionStorage.setItem(k, "1");
+          setTimeout(() => void logActivity("auth.login", { userId: sess.user.id, description: sess.user.email ?? undefined }), 0);
+        }
+      }
       setSession(sess);
       setUser(sess?.user ?? null);
       if (sess?.user) {
