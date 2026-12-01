@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/alert-dialog";
 
 type TableName =
+  | "departments"
   | "students"
   | "teachers"
   | "staff"

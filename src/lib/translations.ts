@@ -1820,7 +1820,7 @@ export const translations: Record<Lang, Dict> = {
     "dep.note": "Note",
     "tp.title": "Teacher Panel",
     "tp.open": "Open teacher panel",
-    "tp.today": "Today"s classes",
+    "tp.today": "Today's classes",
     "tp.week": "Weekly routine",
     "tp.noClass": "No classes today.",
     "tp.notLinked": "Your account is not linked to a teacher profile.",
