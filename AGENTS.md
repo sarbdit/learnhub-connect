@@ -8,3 +8,7 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+## Authentication architecture
+
+- SMS login verification uses server-only GatewayAPI challenges and a session-bound verified-session record, with restrictive database policies enforcing the OTP gate; a client-only screen is not a security boundary because authenticated requests must remain blocked until verification succeeds.

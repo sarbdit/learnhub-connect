@@ -1,0 +1,6 @@
+# OTP login verification
+
+- [ ] Add administrator settings for enabling/disabling OTP and configuring the GatewayAPI sender name.
+- [ ] Store per-session OTP challenges and verified sessions securely; gate protected data until verification.
+- [ ] Collect the account phone number and provide a verification screen for password and social sign-ins.
+- [ ] Validate OTP delivery, login behavior, database policies, and project diagnostics; commit the finished change.
