@@ -12,3 +12,4 @@
 ## Authentication architecture
 
 - SMS login verification uses server-only GatewayAPI challenges and a session-bound verified-session record, with restrictive database policies enforcing the OTP gate; a client-only screen is not a security boundary because authenticated requests must remain blocked until verification succeeds.
+- Keep AI Gateway analysis behind authenticated server functions, verify administrator roles on the server, and send only minimized, de-identified login-event data to models.
